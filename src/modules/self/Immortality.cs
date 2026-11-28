@@ -1,4 +1,5 @@
 ﻿using HarmonyLib;
+using InnerNet;
 
 namespace HydraMenu.modules.self
 {
@@ -47,8 +48,10 @@ namespace HydraMenu.modules.self
 			}
 		}
 
-		private void OnGameLoad()
+		private void OnNetObjectSpawn(InnerNetObject obj)
 		{
+			if(!EventCoordinator.ShipNetObjects.Contains(obj.GetIl2CppType())) return;
+
 			Hydra.Log.LogMessage($"A new instance of ShipStatus has spawned, sending the immortality RPC");
 			VentilationSystem.Update(VentilationSystem.Operation.Enter, CUSTOM_VENT_ID);
 		}
@@ -70,7 +73,7 @@ namespace HydraMenu.modules.self
 
 		protected override void OnEnable()
 		{
-			EventCoordinator.OnGameLoad += OnGameLoad;
+			EventCoordinator.OnNetObjectSpawn += OnNetObjectSpawn;
 			EventCoordinator.OnPlayerMurder += OnPlayerMurder;
 			EventCoordinator.OnMeetingEnd += OnMeetingEnd;
 
@@ -83,7 +86,7 @@ namespace HydraMenu.modules.self
 
 		protected override void OnDisable()
 		{
-			EventCoordinator.OnGameLoad -= OnGameLoad;
+			EventCoordinator.OnNetObjectSpawn -= OnNetObjectSpawn;
 			EventCoordinator.OnPlayerMurder -= OnPlayerMurder;
 			EventCoordinator.OnMeetingEnd -= OnMeetingEnd;
 
