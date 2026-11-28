@@ -51,6 +51,7 @@ namespace HydraMenu.ui.sections
 
 		private Controls.PlayerColors selectedColor = Controls.PlayerColors.Red;
 		private int selectedVent = 0;
+		private uint selectedLevel = 200;
 
 		public override void HandleSubsectionMove(int offset)
 		{
@@ -233,6 +234,16 @@ namespace HydraMenu.ui.sections
 			ModuleManager.voteImmune.Enabled = Controls.PlayerSpecificToggle("Vote Immune", target, ModuleManager.voteImmune.targets);
 			Hydra.routines.voteSpammer.Enabled = Controls.PlayerSpecificToggle("Spam Votes As", target, Hydra.routines.voteSpammer.targets);
 
+			if(GUILayout.Button("Revive Player"))
+			{
+				Utilities.RevivePlayer(target);
+			}
+
+			if(GUILayout.Button("Give Noclip"))
+			{
+				target.StartCoroutine(Utilities.GiveNoclip(target).WrapToIl2Cpp());
+			}
+
 			if(GUILayout.Button("Force Meeting As"))
 			{
 				Utilities.AttemptStartMeeting(target, null);
@@ -367,6 +378,23 @@ namespace HydraMenu.ui.sections
 			{
 				target.RpcSetColor((byte)selectedColor);
 			}
+
+			// In SpooferSection we also have buttons such as -100 and +100 for more granular control over the player's level
+			// but looking back I really do not like that code and would rather not duplicate it...
+			GUILayout.Label($"Change level to: {selectedLevel}");
+			selectedLevel = (uint)GUILayout.HorizontalSlider(selectedLevel, 0, 200);
+
+			GUILayout.BeginHorizontal();
+			if(GUILayout.Button("Funny Level"))
+			{
+				selectedLevel = 69420;
+			}
+
+			if(GUILayout.Button("Set Level"))
+			{
+				Utilities.SetPlayerLevel(target, selectedLevel);
+			}
+			GUILayout.EndHorizontal();
 		}
 
 		private void AssignTasks(PlayerControl target, byte[] tasks)

@@ -1,4 +1,5 @@
 ﻿using HarmonyLib;
+using Hazel;
 using HydraMenu.network;
 
 namespace HydraMenu.modules.self
@@ -37,7 +38,9 @@ namespace HydraMenu.modules.self
 			{
 				if(!Instance.Enabled || __instance != PlayerControl.LocalPlayer) return true;
 
-				RPCEmitter.SendPlayAnimation(animType);
+				BatchedMessage batch = new BatchedMessage(SendOption.None);
+				batch.QueuePlayAnimation(PlayerControl.LocalPlayer, (TaskTypes)animType);
+				batch.FinishBatch();
 				return false;
 			}
 		}

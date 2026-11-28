@@ -185,6 +185,11 @@ namespace HydraMenu.ui
 			}
 		}
 
+		public void OnDestroy()
+		{
+			Styles.ClearCache();
+		}
+
 		public class MainUIConfig
 		{
 			public KeyCode MenuKey { get; set; }

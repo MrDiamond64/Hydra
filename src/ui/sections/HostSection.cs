@@ -58,6 +58,11 @@ namespace HydraMenu.ui.sections
 				ForceStartGame();
 			}
 
+			if(GUILayout.Button("Revive"))
+			{
+				Utilities.RevivePlayer(PlayerControl.LocalPlayer);
+			}
+
 			if(GUILayout.Button("Kill Everyone"))
 			{
 				KillAllPlayers();

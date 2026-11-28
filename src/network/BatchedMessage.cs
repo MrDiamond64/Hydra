@@ -17,8 +17,31 @@ namespace HydraMenu.network
 		public BatchedMessage(int targetClientId = (int)OwnerIds.Everyone)
 		{
 			writer = MessageWriter.Get(SendOption.Reliable);
-
 			this.targetClientId = targetClientId;
+
+			WriteGameDataHeader();
+		}
+
+		public BatchedMessage(SendOption sendOption, int targetClientId = (int)OwnerIds.Everyone)
+		{
+			writer = MessageWriter.Get(sendOption);
+			this.targetClientId = targetClientId;
+
+			WriteGameDataHeader();
+		}
+
+		private bool IsGlobal
+		{
+			get { return !skipLocalHandling && targetClientId == (int)OwnerIds.Everyone; }
+		}
+
+		private bool AmTarget
+		{
+			get { return !skipLocalHandling && targetClientId == AmongUsClient.Instance.ClientId; }
+		}
+
+		private void WriteGameDataHeader()
+		{
 			if(targetClientId == (int)OwnerIds.Everyone)
 			{
 				writer.StartMessage(InnerNet.Tags.GameData);
@@ -30,16 +53,6 @@ namespace HydraMenu.network
 				writer.Write(AmongUsClient.Instance.GameId);
 				writer.WritePacked(targetClientId);
 			}
-		}
-
-		private bool IsGlobal
-		{
-			get { return !skipLocalHandling && targetClientId == (int)OwnerIds.Everyone; }
-		}
-
-		private bool AmTarget
-		{
-			get { return !skipLocalHandling && targetClientId == AmongUsClient.Instance.ClientId; }
 		}
 
 		public void QueueDataFlag(uint netId, MessageWriter msg)
@@ -101,6 +114,23 @@ namespace HydraMenu.network
 
 			writer.StartMessage((byte)GameDataTypes.ReadyFlag);
 			writer.WritePacked(client.Id);
+			writer.EndMessage();
+
+			msgCount++;
+		}
+
+		public void QueuePlayAnimation(PlayerControl source, TaskTypes taskId)
+		{
+			if(IsGlobal || AmTarget)
+			{
+				source.PlayAnimation((byte)taskId);
+				if(AmTarget) return;
+			}
+
+			writer.StartMessage((byte)GameDataTypes.RpcFlag);
+			writer.WritePacked(source.NetId);
+			writer.Write((byte)RpcCalls.PlayAnimation);
+			writer.Write((byte)taskId);
 			writer.EndMessage();
 
 			msgCount++;
@@ -196,7 +226,7 @@ namespace HydraMenu.network
 
 		public void QueueSetScanner(PlayerControl source, bool scanning)
 		{
-			QueueSetScanner(source, scanning, ++source.scannerCount);
+			QueueSetScanner(source, scanning, (byte)(source.scannerCount + 1));
 		}
 
 		public void QueueSetScanner(PlayerControl source, bool scanning, byte seq)
@@ -313,7 +343,6 @@ namespace HydraMenu.network
 			writer.Write((byte)RpcCalls.VotingComplete);
 
 			writer.WritePacked(voteStates.Length);
-
 			foreach(MeetingHud.VoterState state in voteStates)
 			{
 				state.Serialize(writer);
@@ -416,6 +445,23 @@ namespace HydraMenu.network
 			writer.Write((byte)system);
 			writer.WriteNetObject(source);
 			writer.Write(msg, false);
+			writer.EndMessage();
+
+			msgCount++;
+		}
+
+		public void QueueSetLevel(PlayerControl source, uint level)
+		{
+			if(IsGlobal || AmTarget)
+			{
+				source.SetLevel(level);
+				if(AmTarget) return;
+			}
+
+			writer.StartMessage((byte)GameDataTypes.RpcFlag);
+			writer.WritePacked(source.NetId);
+			writer.Write((byte)RpcCalls.SetLevel);
+			writer.WritePacked(level);
 			writer.EndMessage();
 
 			msgCount++;
@@ -756,6 +802,7 @@ namespace HydraMenu.network
 			{
 				AmongUsClient.Instance.SendOrDisconnect(writer);
 			}
+
 			writer.Recycle();
 		}
 	}

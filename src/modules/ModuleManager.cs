@@ -31,6 +31,7 @@ namespace HydraMenu.modules
 
 		// Misc
 		public static ChatLogger chatLogger = new ChatLogger();
+		public static NPIShim npiShim = new NPIShim();
 		public static Whisper whisper = new Whisper();
 
 		// Protections
@@ -109,6 +110,7 @@ namespace HydraMenu.modules
 				voteImmune,
 
 				chatLogger,
+				// npiShim,
 				whisper,
 
 				antiCrash,

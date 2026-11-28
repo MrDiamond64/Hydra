@@ -1,8 +1,10 @@
 ﻿using AmongUs.GameOptions;
 using Hazel;
+using HydraMenu.modules;
 using HydraMenu.network;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using InnerNet;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -11,11 +13,11 @@ namespace HydraMenu
 {
 	internal class Utilities
 	{
-		private static readonly Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppReferenceArray<SkinData> allSkins = HatManager.Instance.allSkins;
-		private static readonly Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppReferenceArray<HatData> allHats = HatManager.Instance.allHats;
-		private static readonly Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppReferenceArray<VisorData> allVisors = HatManager.Instance.allVisors;
-		private static readonly Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppReferenceArray<PetData> allPets = HatManager.Instance.allPets;
-		private static readonly Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppReferenceArray<NamePlateData> allNameplates = HatManager.Instance.allNamePlates;
+		private static readonly Il2CppReferenceArray<SkinData> allSkins = HatManager.Instance.allSkins;
+		private static readonly Il2CppReferenceArray<HatData> allHats = HatManager.Instance.allHats;
+		private static readonly Il2CppReferenceArray<VisorData> allVisors = HatManager.Instance.allVisors;
+		private static readonly Il2CppReferenceArray<PetData> allPets = HatManager.Instance.allPets;
+		private static readonly Il2CppReferenceArray<NamePlateData> allNameplates = HatManager.Instance.allNamePlates;
 
 		private static readonly System.Random rnd = new System.Random();
 
@@ -204,6 +206,12 @@ namespace HydraMenu
 				return;
 			}
 
+			if(hasAnticheat && ModuleManager.npiShim.Enabled)
+			{
+				Hydra.notifications.Send("Shapeshift Player", "This feature is unavailable.");
+				return;
+			}
+
 			BatchedMessage batch = new BatchedMessage();
 
 			// The vanilla anticheat will ban the host if they attempt to send the Shapeshift RPC for a player whose role is not Shapeshifter
@@ -336,6 +344,157 @@ namespace HydraMenu
 			bootFromVent.Recycle();
 
 			Hydra.notifications.Send("Kick Player", $"{player.Data.PlayerName} has been kicked from the game.", 5);
+		}
+
+		public static void RevivePlayer(PlayerControl player)
+		{
+			if(!AmongUsClient.Instance.AmHost)
+			{
+				Hydra.notifications.Send("Revive", "You must be the host of the lobby in order to use this feature.");
+				return;
+			}
+
+			if(AmongUsClient.Instance.GameState != InnerNetClient.GameStates.Started)
+			{
+				Hydra.notifications.Send("Revive", "The game must have started in order for this feature to work.");
+				return;
+			}
+
+			ModuleManager.npiShim.Enabled = true;
+
+			// Use the NPI Hijack exploit to set the player's role to an alive role
+			PlayerControl hijackPlayer = Object.Instantiate<PlayerControl>(AmongUsClient.Instance.PlayerPrefab);
+			// The core of the NPI Hijack exploit
+			// Spawn in a new PlayerControl with the owner ID set to our client ID to be able to send RPCs on its behalf
+			// but have the serialized PlayerId set to another player's Player ID, meaning the newly spawned in player will connect with our target's NetworkedPlayerInfo object
+			// We can abuse RPCs that interface with the player's NetworkedPlayerInfo object to modify fields belonging to other player's NetworkedPlayerInfo object
+			hijackPlayer.PlayerId = player.PlayerId;
+			hijackPlayer.DespawnOnDestroy = false;
+
+			BatchedMessage batch = new BatchedMessage();
+
+			batch.QueueSpawn(hijackPlayer, AmongUsClient.Instance.ClientId, SpawnFlags.None);
+
+			// Skip local handling is needed as otherwise the SetRole will affect our UI buttons (since we own the hijacked player's net object)
+			batch.skipLocalHandling = true;
+
+			// This is where things get fun
+			// Normally, the intro cutscene will send SetRole RPCs for everyone with the canOverride field set to true
+			// This means the player's role cannot be changed by any subsequent SetRole RPCs, unless the new role is a ghost role
+			// However through the NPI hijack exploit, we spawn in a player that has not yet been assigned a role
+			// and through it, we can modify another player's NetworkedPlayerInfo and change their role
+			// working around the override limitation
+
+			// Make sure canOverride is set to true, otherwise the intro cutscene will play
+			batch.QueueSetRole(hijackPlayer, RoleTypes.Crewmate, true);
+
+			batch.skipLocalHandling = false;
+
+			// The vanilla anticheat flags despawning PlayerControl net objects, so we will have to despawn PlayerPhysics instead
+			// Since PlayerControl, PlayerPhysics, and CustomNetworkTransforms are all connected, despawning one will despawn the others
+			batch.QueueDespawn(hijackPlayer.MyPhysics);
+
+			batch.FinishBatch();
+
+			// This method isn't a true revive, while the player is no longer a ghost they still retain some ghost elements
+			// such as noclip, missing UI buttons, etc
+			// If the player that was revived is ourselves, then we can resolve these differences manually
+			if(player == PlayerControl.LocalPlayer)
+			{
+				player.Revive();
+			}
+			else
+			{
+				// Manually set the required fields in NetworkedPlayerInfo since we disabled local handling for the SetRole RPC
+				player.Data.RoleType = RoleTypes.Crewmate;
+				player.Data.IsDead = false;
+			}
+		}
+
+		public static IEnumerator GiveNoclip(PlayerControl player)
+		{
+			if(player == PlayerControl.LocalPlayer)
+			{
+				player.Collider.enabled = false;
+				return;
+			}
+
+			if(!AmongUsClient.Instance.AmHost)
+			{
+				Hydra.notifications.Send("Noclip", "You must be the host of the lobby in order to use this feature.");
+				yield break;
+			}
+
+			if(AmongUsClient.Instance.GameState != InnerNetClient.GameStates.Started)
+			{
+				Hydra.notifications.Send("Noclip", "The game must have started in order for this feature to work.");
+				yield break;
+			}
+
+			ModuleManager.npiShim.Enabled = true;
+
+			PlayerControl hijackPlayer = Object.Instantiate<PlayerControl>(AmongUsClient.Instance.PlayerPrefab);
+			hijackPlayer.PlayerId = player.PlayerId;
+			hijackPlayer.DespawnOnDestroy = false;
+
+			BatchedMessage batch = new BatchedMessage(player.OwnerId);
+			batch.skipLocalHandling = true;
+			// First kill the player
+			batch.QueueMurderPlayer(PlayerControl.LocalPlayer, player, MurderResultFlags.Succeeded);
+			batch.QueueSpawn(hijackPlayer, AmongUsClient.Instance.ClientId, SpawnFlags.None);
+			// Now that the player is dead, we can restore the player to their original role which will give them noclip
+			batch.QueueSetRole(hijackPlayer, player.Data.RoleType, true);
+			batch.QueueDespawn(hijackPlayer.MyPhysics);
+			batch.FinishBatch();
+
+			Object.Destroy(hijackPlayer.gameObject);
+		}
+
+		public static void SetPlayerLevel(PlayerControl player, uint level)
+		{
+			bool hasAnticheat = IsAnticheatPresent();
+			if(!hasAnticheat || player == PlayerControl.LocalPlayer)
+			{
+				player.RpcSetLevel(level);
+				return;
+			}
+
+			if(!AmongUsClient.Instance.AmHost)
+			{
+				Hydra.notifications.Send("Set Level", "You must be the host of the lobby in order to use this feature.");
+				return;
+			}
+
+			if(AmongUsClient.Instance.GameState != InnerNetClient.GameStates.Started)
+			{
+				Hydra.notifications.Send("Set Level", "The game must have started in order for this feature to work.");
+				return;
+			}
+
+			ModuleManager.npiShim.Enabled = true;
+
+			// Use the NPI Hijack exploit to set the player's level in their NetworkedPlayerInfo to our set level
+			// Player level and cosmetic data are all stored in the NetworkPlayerInfo object, however we can only modify the player's level
+			// For SetLevel, all it does is modify the PlayerLevel field in the NPI, which means anything that accesses the property will access the modified level
+			// For the cosmetic-related RPCs, while the RPC will modify the player's saved cosmetic in their NPI
+			// we also need to call PlayerControl::RawSetOutfit on their PlayerControl to apply the modified cosmetic
+			// PlayerControl::RawSetOutfit is called in three scenarios:
+			// When a player sets a cosmetic, however this is called in the context of the hijack player so the actual player wont have their cosmetics updated
+			// When a player shapeshifts, however we can only send Shapeshift RPCs for the hijack player, and shapeshifting the hijack player wont shapeshift the target player
+			// When Mushroom Mixup occurs, which would require us to spawn in an instance of FungleShipStatus, call Mushroom Mixup, and wait for the sabotage to end
+			// I don't think I need to explain why that approach wont work
+			// The NPI Hijack exploit resulting in the SetRole and Shapeshift RPCs not working for other players is a huge annoyance and requires a lot of workarounds
+			// I have been trying to find a way to resolve it, but I have been unable to do so
+			PlayerControl hijackPlayer = Object.Instantiate<PlayerControl>(AmongUsClient.Instance.PlayerPrefab);
+			hijackPlayer.PlayerId = player.PlayerId;
+			hijackPlayer.DespawnOnDestroy = false;
+
+			BatchedMessage batch = new BatchedMessage();
+			batch.QueueSpawn(hijackPlayer, AmongUsClient.Instance.ClientId, SpawnFlags.None);
+			batch.QueueSetLevel(hijackPlayer, level);
+			batch.QueueDespawn(hijackPlayer.MyPhysics);
+
+			batch.FinishBatch();
 		}
 
 		public static int GetVotekickCount(VoteBanSystem system, int clientId)

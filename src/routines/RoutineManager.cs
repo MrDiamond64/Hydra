@@ -53,7 +53,7 @@ namespace HydraMenu.routines
 			}
 		}
 
-		public void OnGameEnd(EndGameResult result)
+		private void OnGameEnd(EndGameResult result)
 		{
 			foreach(Routine routine in routineList)
 			{

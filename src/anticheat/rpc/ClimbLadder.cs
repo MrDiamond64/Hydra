@@ -20,9 +20,6 @@ namespace HydraMenu.anticheat.rpc
 				return false;
 			}
 
-			// Check if the player vents if their role does not support venting (if they are not engineer or non-ghost imposter)
-			// We also want to make sure that the player is not dead to avoid false positives if the player vents as soon as they die
-			// (Maybe we can store the time at which a player died and skip this check if an EnterVent RPC was sent within 500ms of dying?)
 			if(player.Data.IsDead)
 			{
 				Anticheat.Flag(player, $"{player.Data.PlayerName} tried to climb a ladder while dead.");

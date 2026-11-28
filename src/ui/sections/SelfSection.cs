@@ -1,5 +1,6 @@
 ﻿using AmongUs.Data;
 using BepInEx.Unity.IL2CPP.Utils.Collections;
+using Hazel;
 using HydraMenu.assets;
 using HydraMenu.modules;
 using HydraMenu.network;
@@ -160,7 +161,9 @@ namespace HydraMenu.ui.sections
 				return;
 			}
 
-			RPCEmitter.SendPlayAnimation((byte)task);
+			BatchedMessage batch = new BatchedMessage(SendOption.None);
+			batch.QueuePlayAnimation(PlayerControl.LocalPlayer, task);
+			batch.FinishBatch();
 		}
 	}
 }
