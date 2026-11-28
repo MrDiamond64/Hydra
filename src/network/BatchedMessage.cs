@@ -55,6 +55,16 @@ namespace HydraMenu.network
 			}
 		}
 
+		public void QueueDataFlag(InnerNetObject netObj)
+		{
+			writer.StartMessage((byte)GameDataTypes.DataFlag);
+			writer.WritePacked(netObj.NetId);
+			netObj.Serialize(writer, false);
+			writer.EndMessage();
+
+			msgCount++;
+		}
+
 		public void QueueDataFlag(uint netId, MessageWriter msg)
 		{
 			writer.StartMessage((byte)GameDataTypes.DataFlag);

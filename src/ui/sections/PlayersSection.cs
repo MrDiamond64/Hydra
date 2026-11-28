@@ -241,7 +241,7 @@ namespace HydraMenu.ui.sections
 
 			if(GUILayout.Button("Give Noclip"))
 			{
-				target.StartCoroutine(Utilities.GiveNoclip(target).WrapToIl2Cpp());
+				Utilities.GiveNoclip(target);
 			}
 
 			if(GUILayout.Button("Force Meeting As"))

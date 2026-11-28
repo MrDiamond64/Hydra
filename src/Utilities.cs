@@ -4,7 +4,6 @@ using HydraMenu.modules;
 using HydraMenu.network;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using InnerNet;
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -411,7 +410,7 @@ namespace HydraMenu
 			}
 		}
 
-		public static IEnumerator GiveNoclip(PlayerControl player)
+		public static void GiveNoclip(PlayerControl player)
 		{
 			if(player == PlayerControl.LocalPlayer)
 			{
@@ -422,13 +421,13 @@ namespace HydraMenu
 			if(!AmongUsClient.Instance.AmHost)
 			{
 				Hydra.notifications.Send("Noclip", "You must be the host of the lobby in order to use this feature.");
-				yield break;
+				return;
 			}
 
 			if(AmongUsClient.Instance.GameState != InnerNetClient.GameStates.Started)
 			{
 				Hydra.notifications.Send("Noclip", "The game must have started in order for this feature to work.");
-				yield break;
+				return;
 			}
 
 			ModuleManager.npiShim.Enabled = true;
