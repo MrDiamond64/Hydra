@@ -1,4 +1,5 @@
-﻿using BepInEx.Unity.IL2CPP.Utils.Collections;
+﻿using AmongUs.GameOptions;
+using BepInEx.Unity.IL2CPP.Utils.Collections;
 using HydraMenu.modules;
 using HydraMenu.network;
 using InnerNet;
@@ -145,18 +146,18 @@ namespace HydraMenu.ui.sections
 			GUILayout.Label("Shapeshift Controls:");
 			if(GUILayout.Button("Shapeshift Everyone Into Me"))
 			{
-				AmongUsClient.Instance.StartCoroutine(ShapeshiftAll(PlayerControl.LocalPlayer).WrapToIl2Cpp());
+				ShapeshiftAll(PlayerControl.LocalPlayer);
 			}
 
 			if(GUILayout.Button("Shapeshift Everyone Into Random"))
 			{
 				PlayerControl target = Utilities.GetRandomPlayer(false, false, false, false);
-				AmongUsClient.Instance.StartCoroutine(ShapeshiftAll(target).WrapToIl2Cpp());
+				ShapeshiftAll(target);
 			}
 
 			if(GUILayout.Button("Revert All Shapeshifts"))
 			{
-				AmongUsClient.Instance.StartCoroutine(RevertAllShapeshift().WrapToIl2Cpp());
+				RevertAllShapeshift();
 			}
 
 			GUILayout.Space(5);
@@ -366,43 +367,110 @@ namespace HydraMenu.ui.sections
 			batch.FinishBatch();
 		}
 
-		private static IEnumerator ShapeshiftAll(PlayerControl target)
+		private static void ShapeshiftAll(PlayerControl target, bool shouldAnimate = true)
 		{
-			if(Utilities.IsAnticheatPresent() && !AmongUsClient.Instance.AmHost)
+			bool hasAnticheat = Utilities.IsAnticheatPresent();
+			if(hasAnticheat && !AmongUsClient.Instance.AmHost)
 			{
-				Hydra.notifications.Send("Shapeshift Player", "You need to be the host of the lobby in order to use this feature.");
-				yield break;
+				Hydra.notifications.Send("Shapeshift Player", "You must be the host of the lobby in order to use this feature.");
+				return;
 			}
 
-			PlayerControl[] allPlayers = PlayerControl.AllPlayerControls.ToArray();
-			foreach(PlayerControl player in allPlayers)
+			if(hasAnticheat && AmongUsClient.Instance.GameState != InnerNetClient.GameStates.Started)
 			{
-				if(player == target || player.shapeshiftTargetPlayerId == target.PlayerId) continue;
-
-				Utilities.ShapeshiftPlayer(player, target);
-
-				// This function can send up to 42 reliable messages at once, so we need to implement a delay to avoid getting disconnected
-				yield return Effects.Wait(0.05f);
+				Hydra.notifications.Send("Shapeshift Player", "The game must have started for this option to work.");
+				return;
 			}
+
+			if(hasAnticheat && ModuleManager.npiShim.Enabled)
+			{
+				Hydra.notifications.Send("Shapeshift Player", "This feature is unavailable.");
+				return;
+			}
+
+			int packingLimit = AmongUsClient.Instance.GetMaxMessagePackingLimit();
+
+			BatchedMessage batch = new BatchedMessage();
+
+			foreach(PlayerControl victim in PlayerControl.AllPlayerControls)
+			{
+				if((victim == target && victim.shapeshiftTargetPlayerId == -1) || victim.shapeshiftTargetPlayerId == target.PlayerId) continue;
+
+				bool useBypass = hasAnticheat && victim.Data.RoleType != RoleTypes.Shapeshifter;
+				if(batch.msgCount + (useBypass ? 3 : 1) > packingLimit)
+				{
+					batch.FinishBatch();
+					batch = new BatchedMessage();
+				}
+
+				if(useBypass)
+				{
+					RoleTypes currentRole = victim.Data.RoleType;
+
+					batch.QueueSetRole(victim, RoleTypes.Shapeshifter, true);
+					batch.QueueShapeshift(victim, target, shouldAnimate);
+					batch.QueueSetRole(victim, currentRole, true);
+				}
+				else
+				{
+					batch.QueueShapeshift(victim, target, shouldAnimate);
+				}
+			}
+
+			batch.FinishBatch();
 		}
 
-		private static IEnumerator RevertAllShapeshift()
+		private static void RevertAllShapeshift(bool shouldAnimate = true)
 		{
-			if(Utilities.IsAnticheatPresent() && !AmongUsClient.Instance.AmHost)
+			bool hasAnticheat = Utilities.IsAnticheatPresent();
+			if(hasAnticheat && !AmongUsClient.Instance.AmHost)
 			{
-				Hydra.notifications.Send("Shapeshift Player", "You need to be the host of the lobby in order to use this feature.");
-				yield break;
+				Hydra.notifications.Send("Shapeshift Player", "You must be the host of the lobby in order to use this feature.");
+				return;
 			}
 
-			PlayerControl[] allPlayers = PlayerControl.AllPlayerControls.ToArray();
-			foreach(PlayerControl player in allPlayers)
+			if(hasAnticheat && AmongUsClient.Instance.GameState != InnerNetClient.GameStates.Started)
 			{
-				if(player.shapeshiftTargetPlayerId == -1) continue;
-
-				Utilities.ShapeshiftPlayer(player, player);
-
-				yield return Effects.Wait(0.05f);
+				Hydra.notifications.Send("Shapeshift Player", "The game must have started for this option to work.");
+				return;
 			}
+
+			if(hasAnticheat && ModuleManager.npiShim.Enabled)
+			{
+				Hydra.notifications.Send("Shapeshift Player", "This feature is unavailable.");
+				return;
+			}
+
+			int packingLimit = AmongUsClient.Instance.GetMaxMessagePackingLimit();
+
+			BatchedMessage batch = new BatchedMessage();
+
+			foreach(PlayerControl victim in PlayerControl.AllPlayerControls)
+			{
+				if(victim.shapeshiftTargetPlayerId == -1) continue;
+
+				bool useBypass = hasAnticheat && victim.Data.RoleType != RoleTypes.Shapeshifter;
+				if(batch.msgCount + (useBypass ? 3 : 1) > packingLimit)
+				{
+					batch.FinishBatch();
+					batch = new BatchedMessage();
+				}
+
+				if(useBypass)
+				{
+					RoleTypes currentRole = victim.Data.RoleType;
+
+					batch.QueueSetRole(victim, RoleTypes.Shapeshifter, true);
+					batch.QueueShapeshift(victim, victim, shouldAnimate);
+					batch.QueueSetRole(victim, currentRole, true);
+				}
+				else
+				{
+					batch.QueueShapeshift(victim, victim, shouldAnimate);
+				}
+			}
+
+			batch.FinishBatch();
 		}
 	}
 }

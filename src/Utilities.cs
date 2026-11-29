@@ -192,7 +192,6 @@ namespace HydraMenu
 		public static void ShapeshiftPlayer(PlayerControl victim, PlayerControl target, bool shouldAnimate = true)
 		{
 			bool hasAnticheat = IsAnticheatPresent();
-
 			if(hasAnticheat && !AmongUsClient.Instance.AmHost)
 			{
 				Hydra.notifications.Send("Shapeshift Player", "You must be the host of the lobby in order to use this feature.");
