@@ -1,12 +1,10 @@
 ﻿using AmongUs.Data;
 using AmongUs.GameOptions;
-using BepInEx.Unity.IL2CPP.Utils.Collections;
 using HydraMenu.assets;
 using HydraMenu.modules;
 using HydraMenu.network;
 using InnerNet;
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -269,7 +267,7 @@ namespace HydraMenu.ui.sections
 
 			if(GUILayout.Button("Frame for Killing All"))
 			{
-				target.StartCoroutine(AttemptFrameForKillingAll(target).WrapToIl2Cpp());
+				AttemptFrameForKillingAll(target);
 			}
 
 			GUILayout.BeginHorizontal();
@@ -512,7 +510,7 @@ namespace HydraMenu.ui.sections
 			batch.FinishBatch();
 		}
 
-		private IEnumerator AttemptFrameForKillingAll(PlayerControl target)
+		private void AttemptFrameForKillingAll(PlayerControl target)
 		{
 			Hydra.Log.LogInfo($"Attempting to frame {target.Data.PlayerName} for killing all players...");
 
@@ -520,16 +518,14 @@ namespace HydraMenu.ui.sections
 			if(hasAnticheat && !AmongUsClient.Instance.AmHost)
 			{
 				Hydra.notifications.Send("Framer", "You must be the host of the lobby in order to use this option.");
-				yield break;
+				return;
 			}
 
 			if(hasAnticheat && AmongUsClient.Instance.GameState != InnerNetClient.GameStates.Started)
 			{
 				Hydra.notifications.Send("Framer", "The game must have started for this option for this option to work.");
-				yield break;
+				return;
 			}
-
-			ModuleManager.disableGameEnd.Enabled = true;
 
 			if(target != PlayerControl.LocalPlayer)
 			{
@@ -538,17 +534,23 @@ namespace HydraMenu.ui.sections
 				Utilities.ShapeshiftPlayer(PlayerControl.LocalPlayer, target, false);
 			}
 
+			BatchedMessage batch = new BatchedMessage();
+			int packingLimit = AmongUsClient.Instance.GetMaxMessagePackingLimit();
+
 			foreach(PlayerControl player in PlayerControl.AllPlayerControls)
 			{
 				if(player == target) continue;
 
-				PlayerControl.LocalPlayer.RpcMurderPlayer(player, true);
+				if(batch.msgCount >= packingLimit)
+				{
+					batch.FinishBatch();
+					batch = new BatchedMessage();
+				}
+
+				batch.QueueMurderPlayer(target, player, MurderResultFlags.Succeeded);
 			}
 
-			// Wait three seconds so all players can see which player we are framing
-			yield return Effects.Wait(3.0f);
-
-			ModuleManager.disableGameEnd.Enabled = false;
+			batch.FinishBatch();
 			Hydra.notifications.Send("Framer", $"Framed {target.Data.PlayerName} for killing all players!");
 		}
 	}
