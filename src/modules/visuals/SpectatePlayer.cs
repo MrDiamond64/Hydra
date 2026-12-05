@@ -19,6 +19,12 @@ namespace HydraMenu.modules.visuals
 		{
 			this.target = target;
 			Enabled = target != null;
+
+			if(Camera.main != null)
+			{
+				FollowerCamera camera = Camera.main.GetComponent<FollowerCamera>();
+				camera.SetTarget(target ?? PlayerControl.LocalPlayer);
+			}
 		}
 
 		private void OnPlayerDisconnect(ClientData client, DisconnectReasons reason)
