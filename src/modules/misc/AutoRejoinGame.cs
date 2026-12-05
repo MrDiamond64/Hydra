@@ -16,7 +16,10 @@ namespace HydraMenu.modules.misc
 		{
 			static void Postfix(EndGameManager __instance)
 			{
-				if(Instance.Enabled) __instance.Navigation.NextGame();
+				if(!Instance.Enabled) return;
+
+				__instance.Navigation.NextGame();
+				UnityEngine.Object.Destroy(__instance.Navigation.PlayAgainButton.gameObject);
 			}
 		}
 	}
