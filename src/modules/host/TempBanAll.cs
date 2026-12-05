@@ -105,8 +105,6 @@ namespace HydraMenu.modules.host
 			}
 
 			batch.FinishBatch();
-
-			Enabled = false;
 		}
 
 		// Don't allow CoStartGame to run for ourselves!!!
@@ -128,6 +126,17 @@ namespace HydraMenu.modules.host
 			Enabled = false;
 		}
 
+		// Once all players disconnect, automatically end the game
+		private void OnPlayerDisconnect(ClientData client, DisconnectReasons reason)
+		{
+			if(PlayerControl.AllPlayerControls.Count <= 2)
+			{
+				GameManager.Instance.RpcEndGame(GameOverReason.CrewmatesByTask, false);
+				Enabled = false;
+			}
+		}
+
+
 		protected override void OnEnable()
 		{
 			// This should not be run when the config loads
@@ -144,6 +153,7 @@ namespace HydraMenu.modules.host
 			}
 
 			EventCoordinator.OnDisconnect += OnDisconnect;
+			EventCoordinator.OnPlayerDisconnect += OnPlayerDisconnect;
 
 			AmongUsClient.Instance.StartCoroutine(Run().WrapToIl2Cpp());
 		}
@@ -151,6 +161,7 @@ namespace HydraMenu.modules.host
 		protected override void OnDisable()
 		{
 			EventCoordinator.OnDisconnect -= OnDisconnect;
+			EventCoordinator.OnPlayerDisconnect -= OnPlayerDisconnect;
 		}
 	}
 }
