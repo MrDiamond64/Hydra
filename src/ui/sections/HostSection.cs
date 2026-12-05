@@ -1,5 +1,6 @@
 ﻿using AmongUs.GameOptions;
 using BepInEx.Unity.IL2CPP.Utils.Collections;
+using Hazel;
 using HydraMenu.modules;
 using HydraMenu.network;
 using InnerNet;
@@ -72,8 +73,6 @@ namespace HydraMenu.ui.sections
 			GUILayout.BeginHorizontal();
 			if(GUILayout.Button("Force Crewmate Victory"))
 			{
-				// Just in case the user has this enabled
-				ModuleManager.disableGameEnd.Enabled = false;
 				GameOverReason reason = GameManager.Instance.IsNormal() ? GameOverReason.CrewmatesByTask : GameOverReason.HideAndSeek_CrewmatesByTimer;
 
 				EndGame(reason, false);
@@ -82,8 +81,6 @@ namespace HydraMenu.ui.sections
 
 			if(GUILayout.Button("Force Imposter Victory"))
 			{
-				// Just in case the user has this enabled
-				ModuleManager.disableGameEnd.Enabled = false;
 				GameOverReason reason = GameManager.Instance.IsNormal() ? GameOverReason.ImpostorsByKill : GameOverReason.HideAndSeek_ImpostorsByKills;
 
 				EndGame(reason, false);
@@ -228,7 +225,10 @@ namespace HydraMenu.ui.sections
 				return;
 			}
 
-			GameManager.Instance.RpcEndGame(reason, showAds);
+			MessageWriter writer = AmongUsClient.Instance.StartEndGame();
+			writer.Write((byte)reason);
+			writer.Write(showAds);
+			AmongUsClient.Instance.FinishEndGame(writer);
 		}
 
 		private static void KillAllPlayers()
