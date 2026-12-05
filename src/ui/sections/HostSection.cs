@@ -74,8 +74,9 @@ namespace HydraMenu.ui.sections
 			{
 				// Just in case the user has this enabled
 				ModuleManager.disableGameEnd.Enabled = false;
+				GameOverReason reason = GameManager.Instance.IsNormal() ? GameOverReason.CrewmatesByTask : GameOverReason.HideAndSeek_CrewmatesByTimer;
 
-				GameManager.Instance.RpcEndGame(GameOverReason.CrewmatesByTask, false);
+				EndGame(reason, false);
 				Hydra.notifications.Send("Game Finished", "You ended the game with a crewmate victory.", 5);
 			}
 
@@ -83,8 +84,9 @@ namespace HydraMenu.ui.sections
 			{
 				// Just in case the user has this enabled
 				ModuleManager.disableGameEnd.Enabled = false;
+				GameOverReason reason = GameManager.Instance.IsNormal() ? GameOverReason.ImpostorsByKill : GameOverReason.HideAndSeek_ImpostorsByKills;
 
-				GameManager.Instance.RpcEndGame(GameOverReason.ImpostorsByKill, false);
+				EndGame(reason, false);
 				Hydra.notifications.Send("Game Finished", "You ended the game with an imposter victory.", 5);
 			}
 			GUILayout.EndHorizontal();
@@ -209,6 +211,24 @@ namespace HydraMenu.ui.sections
 			{
 				HudManager.Instance.StartCoroutine(HudManager.Instance.CoShowIntro());
 			}
+		}
+
+		private void EndGame(GameOverReason reason, bool showAds = false)
+		{
+			bool hasAnticheat = Utilities.IsAnticheatPresent();
+			if(hasAnticheat && !AmongUsClient.Instance.AmHost)
+			{
+				Hydra.notifications.Send("End Game", "You must be the host of the lobby in order to use this feature.");
+				return;
+			}
+
+			if(hasAnticheat && AmongUsClient.Instance.GameState != InnerNetClient.GameStates.Started)
+			{
+				Hydra.notifications.Send("End Game", "The game must have started in order for this feature to work.");
+				return;
+			}
+
+			GameManager.Instance.RpcEndGame(reason, showAds);
 		}
 
 		private static void KillAllPlayers()
