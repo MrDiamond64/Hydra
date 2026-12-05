@@ -1,5 +1,6 @@
 ﻿using AmongUs.GameOptions;
 using AmongUs.InnerNet.GameDataMessages;
+using AmongUs.QuickChat;
 using AmongUsServer;
 using Hazel;
 using InnerNet;
@@ -415,6 +416,23 @@ namespace HydraMenu.network
 			writer.WritePacked(player.NetId);
 			writer.Write((byte)RpcCalls.SetTasks);
 			writer.WriteBytesAndSize(tasks);
+			writer.EndMessage();
+
+			msgCount++;
+		}
+
+		public void QueueSendQuickChat(PlayerControl source, QuickChatPhraseBuilderResult result)
+		{
+			if(IsGlobal || AmTarget)
+			{
+				HudManager.Instance.Chat.AddChat(source, result.ToChatText(), false);
+				if(AmTarget) return;
+			}
+
+			writer.StartMessage((byte)GameDataTypes.RpcFlag);
+			writer.WritePacked(source.NetId);
+			writer.Write((byte)RpcCalls.SendQuickChat);
+			QuickChatNetData.Serialize(result, writer);
 			writer.EndMessage();
 
 			msgCount++;

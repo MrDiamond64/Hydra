@@ -1,4 +1,5 @@
-﻿using HarmonyLib;
+﻿using AmongUs.QuickChat;
+using HarmonyLib;
 using HydraMenu.features;
 using HydraMenu.network;
 using InnerNet;
@@ -33,6 +34,27 @@ namespace HydraMenu.modules.misc
 				}
 
 				AddChatBubble(__instance, Instance.target, chatText);
+
+				return false;
+			}
+		}
+
+		[HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.RpcSendQuickChat))]
+		class OnQuickChat
+		{
+			static bool Prefix(PlayerControl __instance, QuickChatPhraseBuilderResult data)
+			{
+				if(!Instance.Enabled) return true;
+
+				// Avoid two chat bubbles from showing up if we are whispering to ourselves
+				if(__instance != Instance.target)
+				{
+					BatchedMessage batch = new BatchedMessage(Instance.target.OwnerId);
+					batch.QueueSendQuickChat(__instance, data);
+					batch.FinishBatch();
+				}
+
+				AddChatBubble(__instance, Instance.target, data.ToChatText());
 
 				return false;
 			}

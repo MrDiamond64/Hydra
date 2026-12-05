@@ -51,7 +51,7 @@ namespace HydraMenu.routines
 			// The Phantom animations can only play if our current role is Phantom
 			// Try to set our role to Phantom if possible in order to get the animation to show
 			bool amPhantom = PlayerControl.LocalPlayer.Data.RoleType == RoleTypes.Phantom;
-			bool canChangeRole = (!Utilities.IsAnticheatPresent() || AmongUsClient.Instance.AmHost) && !PlayerControl.LocalPlayer.roleAssigned;
+			bool canChangeRole = (!Utilities.IsAnticheatPresent() || AmongUsClient.Instance.AmHost) && (!PlayerControl.LocalPlayer.roleAssigned || TutorialManager.InstanceExists);
 			_revertRole = !amPhantom && canChangeRole;
 
 			if(!amPhantom && !canChangeRole)
