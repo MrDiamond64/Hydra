@@ -17,7 +17,7 @@ namespace HydraMenu.ui.sections
 			GUILayout.Label("RPCs that should be checked by the anticheat:");
 			foreach((RpcCalls rpcCall, RpcCheck handler) in Anticheat.RpcHandlers)
 			{
-				handler.Enabled = GUILayout.Toggle(handler.Enabled, $"{rpcCall}");
+				Controls.FeatureToggle(handler, $"{rpcCall}");
 			}
 
 			GUILayout.Space(5);

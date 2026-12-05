@@ -1,9 +1,10 @@
 ﻿using Hazel;
+using HydraMenu.features;
 using System;
 
 namespace HydraMenu.anticheat
 {
-	internal abstract class RpcCheck : ICheck
+	internal abstract class RpcCheck : IFeature
 	{
 		public bool Enabled { get; set; } = true;
 

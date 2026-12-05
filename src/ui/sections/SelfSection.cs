@@ -26,12 +26,12 @@ namespace HydraMenu.ui.sections
 				GUILayout.Label($"Role: {PlayerControl.LocalPlayer.Data.RoleType}");
 			}
 
-			ModuleManager.alwaysShowTaskAnimations.Enabled = GUILayout.Toggle(ModuleManager.alwaysShowTaskAnimations.Enabled, "Always Show Task Animations");
-			ModuleManager.immortality.Enabled = GUILayout.Toggle(ModuleManager.immortality.Enabled, "Become Immortal");
-			ModuleManager.noLadderCooldown.Enabled = GUILayout.Toggle(ModuleManager.noLadderCooldown.Enabled, "No Ladder Cooldown");
-			ModuleManager.noZiplineCooldown.Enabled = GUILayout.Toggle(ModuleManager.noZiplineCooldown.Enabled, "No Zipline Cooldown");
-			ModuleManager.unlimitedMeetings.Enabled = GUILayout.Toggle(ModuleManager.unlimitedMeetings.Enabled, "Unlimited Meetings");
-			ModuleManager.updateStatsFreeplay.Enabled = GUILayout.Toggle(ModuleManager.updateStatsFreeplay.Enabled, "Update Stats in Freeplay");
+			Controls.FeatureToggle(ModuleManager.alwaysShowTaskAnimations, "Always Show Task Animations");
+			Controls.FeatureToggle(ModuleManager.immortality, "Become Immortal");
+			Controls.FeatureToggle(ModuleManager.noLadderCooldown, "No Ladder Cooldown");
+			Controls.FeatureToggle(ModuleManager.noZiplineCooldown, "No Zipline Cooldown");
+			Controls.FeatureToggle(ModuleManager.unlimitedMeetings, "Unlimited Meetings");
+			Controls.FeatureToggle(ModuleManager.updateStatsFreeplay, "Update Stats in Freeplay");
 
 			if(GUILayout.Button("Call Meeting"))
 			{

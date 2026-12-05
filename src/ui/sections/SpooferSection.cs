@@ -12,7 +12,7 @@ namespace HydraMenu.ui.sections
 		public override void Render()
 		{
 			GUILayout.Label("Version Spoofer:");
-			ModuleManager.spoofVersion.Enabled = GUILayout.Toggle(ModuleManager.spoofVersion.Enabled, "Enable Version Spoofing");
+			Controls.FeatureToggle(ModuleManager.spoofVersion, "Enable Version Spoofing");
 
 			GUILayout.Label($"Spoofed Version: {GameAssets.BroadcastVersions[ModuleManager.spoofVersion.SpoofedVersion]} ({ModuleManager.spoofVersion.SpoofedVersion})");
 			ModuleManager.spoofVersion.SpoofedVersion = Controls.HorizontalListSlider(GameAssets.BroadcastVersions, ModuleManager.spoofVersion.SpoofedVersion);
@@ -24,8 +24,8 @@ namespace HydraMenu.ui.sections
 
 			GUILayout.Space(5);
 			GUILayout.Label("Level Spoofer:");
+			Controls.FeatureToggle(ModuleManager.spoofLevel, "Enabled");
 
-			ModuleManager.spoofLevel.Enabled = GUILayout.Toggle(ModuleManager.spoofLevel.Enabled, "Enabled");
 			GUILayout.Label($"Spoofed Level: {ModuleManager.spoofLevel.SpoofedLevel}");
 			ModuleManager.spoofLevel.SpoofedLevel = (uint)GUILayout.HorizontalSlider(ModuleManager.spoofLevel.SpoofedLevel, 1, 200);
 

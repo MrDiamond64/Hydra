@@ -136,7 +136,6 @@ namespace HydraMenu.modules.host
 			}
 		}
 
-
 		protected override void OnEnable()
 		{
 			// This should not be run when the config loads

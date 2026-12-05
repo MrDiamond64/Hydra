@@ -9,20 +9,20 @@ namespace HydraMenu.ui.sections
 
 		public override void Render()
 		{
-			ModuleManager.skipShhhAnimation.Enabled = GUILayout.Toggle(ModuleManager.skipShhhAnimation.Enabled, "Skip Shhh Animation");
-			ModuleManager.noSeekerAnimation.Enabled = GUILayout.Toggle(ModuleManager.noSeekerAnimation.Enabled, "Skip Seeker Animation");
-			ModuleManager.accurateDisconnectReason.Enabled = GUILayout.Toggle(ModuleManager.accurateDisconnectReason.Enabled, "Use more accurate disconnection reasons");
+			Controls.FeatureToggle(ModuleManager.skipShhhAnimation, "Skip Shhh Animation");
+			Controls.FeatureToggle(ModuleManager.noSeekerAnimation, "Skip Seeker Animation");
+			Controls.FeatureToggle(ModuleManager.accurateDisconnectReason, "Use more accurate disconnection reasons");
 
-			ModuleManager.fullbright.Enabled = GUILayout.Toggle(ModuleManager.fullbright.Enabled, "Fullbright");
-			ModuleManager.showProtections.Enabled = GUILayout.Toggle(ModuleManager.showProtections.Enabled, "Show Guardian Angel Protections");
+			Controls.FeatureToggle(ModuleManager.fullbright, "Fullbright");
+			Controls.FeatureToggle(ModuleManager.showProtections, "Show Guardian Angel Protections");
 
-			ModuleManager.alwaysVisibleChat.Enabled = GUILayout.Toggle(ModuleManager.alwaysVisibleChat.Enabled, "Always Visible Chat");
+			Controls.FeatureToggle(ModuleManager.alwaysVisibleChat, "Always Visible Chat");
 
-			ModuleManager.showGhosts.Enabled = GUILayout.Toggle(ModuleManager.showGhosts.Enabled, "Show Ghosts");
-			ModuleManager.showGhostMessages.Enabled = GUILayout.Toggle(ModuleManager.showGhostMessages.Enabled, "Show messages by ghosts");
+			Controls.FeatureToggle(ModuleManager.showGhosts, "Show Ghosts");
+			Controls.FeatureToggle(ModuleManager.showGhostMessages, "Show messages by ghosts");
 
-			ModuleManager.showAnonymousVotes.Enabled = GUILayout.Toggle(ModuleManager.showAnonymousVotes.Enabled, "Show Anonymous Votes");
-			ModuleManager.realtimeVotes.Enabled = GUILayout.Toggle(ModuleManager.realtimeVotes.Enabled, "Show Realtime Votes");
+			Controls.FeatureToggle(ModuleManager.showAnonymousVotes, "Show Anonymous Votes");
+			Controls.FeatureToggle(ModuleManager.realtimeVotes, "Show Realtime Votes");
 		}
 	}
 }

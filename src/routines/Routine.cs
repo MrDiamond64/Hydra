@@ -1,11 +1,12 @@
-﻿using System;
+﻿using HydraMenu.features;
+using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Text.Json;
 
 namespace HydraMenu.routines
 {
-	public abstract class Routine
+	public abstract class Routine : IFeature
 	{
 		public readonly string name;
 

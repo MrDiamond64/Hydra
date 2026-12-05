@@ -1,5 +1,6 @@
 ﻿using AmongUs.GameOptions;
 using HydraMenu.assets;
+using HydraMenu.features;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -30,6 +31,11 @@ namespace HydraMenu.ui
 			Tan,
 			Coral,
 			Fortegreen
+		}
+
+		public static void FeatureToggle(IFeature feature, string label)
+		{
+			feature.Enabled = GUILayout.Toggle(feature.Enabled, label);
 		}
 
 		public static T HorizontalArraySlider<T>(T[] array, T currentValue)

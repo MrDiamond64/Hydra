@@ -25,19 +25,19 @@ namespace HydraMenu.ui.sections
 				GUILayout.Label("You are not currently in a game, these options will not work.");
 			}
 
-			ModuleManager.blackout.Enabled = GUILayout.Toggle(ModuleManager.blackout.Enabled, "Blackout");
-			ModuleManager.crashLobby.Enabled = GUILayout.Toggle(ModuleManager.crashLobby.Enabled, "Queue Lobby Crash");
+			Controls.FeatureToggle(ModuleManager.blackout, "Blackout");
+			Controls.FeatureToggle(ModuleManager.crashLobby, "Queue Lobby Crash");
 			ModuleManager.autoReportBodies.Enabled = Controls.PlayerSpecificToggle("Auto Report Bodies", PlayerControl.LocalPlayer, ref ModuleManager.autoReportBodies.target);
-			Hydra.routines.autoTriggerSpores.Enabled = GUILayout.Toggle(Hydra.routines.autoTriggerSpores.Enabled, "Auto Trigger Spores");
-			ModuleManager.disableCameras.Enabled = GUILayout.Toggle(ModuleManager.disableCameras.Enabled, "Disable Security Cameras");
-			ModuleManager.disableCloseDoors.Enabled = GUILayout.Toggle(ModuleManager.disableCloseDoors.Enabled, "Disable Close Doors");
-			ModuleManager.disableSabotages.Enabled = GUILayout.Toggle(ModuleManager.disableSabotages.Enabled, "Disable Sabotages");
-			ModuleManager.disableVents.Enabled = GUILayout.Toggle(ModuleManager.disableVents.Enabled, "Disable Vents");
-			Hydra.routines.glitterBomb.Enabled = GUILayout.Toggle(Hydra.routines.glitterBomb.Enabled, "Glitterbomb");
+			Controls.FeatureToggle(Hydra.routines.autoTriggerSpores, "Auto Trigger Spores");
+			Controls.FeatureToggle(ModuleManager.disableCameras, "Disable Security Cameras");
+			Controls.FeatureToggle(ModuleManager.disableCloseDoors, "Disable Close Doors");
+			Controls.FeatureToggle(ModuleManager.disableSabotages, "Disable Sabotages");
+			Controls.FeatureToggle(ModuleManager.disableVents, "Disable Vents");
+			Controls.FeatureToggle(Hydra.routines.glitterBomb, "Glitterbomb");
 
 			if(!hasAnticheat)
 			{
-				Hydra.routines.spamInfluencerCues.Enabled = GUILayout.Toggle(Hydra.routines.spamInfluencerCues.Enabled, "Spam Influencer Cues");
+				Controls.FeatureToggle(Hydra.routines.spamInfluencerCues, "Spam Influencer Cues");
 				Hydra.routines.ziplineSpammer.Enabled = Controls.GlobalPlayerSpecificToggle("Zipline Spammer", Hydra.routines.ziplineSpammer.targets);
 
 				GUILayout.BeginHorizontal();
@@ -124,14 +124,14 @@ namespace HydraMenu.ui.sections
 			GUILayout.Space(5);
 			// Automatically close and open all doors at a set interval
 			GUILayout.Label("Door Troller:");
-			Hydra.routines.doorTroller.Enabled = GUILayout.Toggle(Hydra.routines.doorTroller.Enabled, "Enabled");
+			Controls.FeatureToggle(Hydra.routines.doorTroller, "Enabled");
 
 			GUILayout.Label($"Lock and Unlock Delay: {Hydra.routines.doorTroller.LockAndUnlockDelay:F2}s");
 			Hydra.routines.doorTroller.LockAndUnlockDelay = GUILayout.HorizontalSlider(Hydra.routines.doorTroller.LockAndUnlockDelay, 0.1f, 2.0f);
 
 			GUILayout.Space(5);
 			GUILayout.Label("Auto Expose Impostors:");
-			ModuleManager.autoExposeImpostors.Enabled = GUILayout.Toggle(ModuleManager.autoExposeImpostors.Enabled, "Enabled");
+			Controls.FeatureToggle(ModuleManager.autoExposeImpostors, "Enabled");
 			ModuleManager.autoExposeImpostors.ExposeOnMurder = GUILayout.Toggle(ModuleManager.autoExposeImpostors.ExposeOnMurder, "Expose On Murder");
 			ModuleManager.autoExposeImpostors.ExposeOnShapeshift = GUILayout.Toggle(ModuleManager.autoExposeImpostors.ExposeOnShapeshift, "Expose On Shapeshift");
 			ModuleManager.autoExposeImpostors.ExposeOnPhantom = GUILayout.Toggle(ModuleManager.autoExposeImpostors.ExposeOnPhantom, "Expose On Phantom");

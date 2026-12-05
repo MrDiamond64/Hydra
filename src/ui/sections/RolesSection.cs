@@ -12,20 +12,20 @@ namespace HydraMenu.ui.sections
 
 		public override void Render()
 		{
-			ModuleManager.ventAsCrewmate.Enabled = GUILayout.Toggle(ModuleManager.ventAsCrewmate.Enabled, "Vent As Crewmate");
-			ModuleManager.moveInVents.Enabled = GUILayout.Toggle(ModuleManager.moveInVents.Enabled, "Move In Vents");
+			Controls.FeatureToggle(ModuleManager.ventAsCrewmate, "Vent As Crewmate");
+			Controls.FeatureToggle(ModuleManager.moveInVents, "Move In Vents");
 
 			ModuleManager.unlockSabotageButton.SabotageAsCrewmate = GUILayout.Toggle(ModuleManager.unlockSabotageButton.SabotageAsCrewmate, "Sabotage As Crewmate");
 			ModuleManager.unlockSabotageButton.SabotageInVents = GUILayout.Toggle(ModuleManager.unlockSabotageButton.SabotageInVents, "Allow Sabotaging In Vents As Imposter");
-			ModuleManager.noSabotageCooldown.Enabled = GUILayout.Toggle(ModuleManager.noSabotageCooldown.Enabled, "No Sabotage Cooldown");
+			Controls.FeatureToggle(ModuleManager.noSabotageCooldown, "No Sabotage Cooldown");
 
-			ModuleManager.noPhantomAnimation.Enabled = GUILayout.Toggle(ModuleManager.noPhantomAnimation.Enabled, "No Phantom Animation");
-			ModuleManager.noShapeshiftAnimation.Enabled = GUILayout.Toggle(ModuleManager.noShapeshiftAnimation.Enabled, "No Shapeshift Animation");
-			ModuleManager.fakeShapeshiftBubble.Enabled = GUILayout.Toggle(ModuleManager.fakeShapeshiftBubble.Enabled, "Fake Shapeshift Bubble");
+			Controls.FeatureToggle(ModuleManager.noPhantomAnimation, "No Phantom Animation");
+			Controls.FeatureToggle(ModuleManager.noShapeshiftAnimation, "No Shapeshift Animation");
+			Controls.FeatureToggle(ModuleManager.fakeShapeshiftBubble, "Fake Shapeshift Bubble");
 
 			GUILayout.Space(5);
 			GUILayout.Label($"No Kill Checks:");
-			ModuleManager.noKillChecks.Enabled = GUILayout.Toggle(ModuleManager.noKillChecks.Enabled, "Enabled");
+			Controls.FeatureToggle(ModuleManager.noKillChecks, "Enabled");
 			ModuleManager.noKillChecks.KillOtherImpostors = GUILayout.Toggle(ModuleManager.noKillChecks.KillOtherImpostors, "Kill Other Impostors");
 			ModuleManager.noKillChecks.KillAsPhantom = GUILayout.Toggle(ModuleManager.noKillChecks.KillAsPhantom, "Kill While Vanished");
 			ModuleManager.noKillChecks.KillVentedPlayers = GUILayout.Toggle(ModuleManager.noKillChecks.KillVentedPlayers, "Kill Players In Vents (Host-only)");

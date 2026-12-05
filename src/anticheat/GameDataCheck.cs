@@ -1,9 +1,10 @@
 ﻿using AmongUs.InnerNet.GameDataMessages;
 using Hazel;
+using HydraMenu.features;
 
 namespace HydraMenu.anticheat
 {
-	internal abstract class GameDataCheck : ICheck
+	internal abstract class GameDataCheck : IFeature
 	{
 		public bool Enabled { get; set; } = true;
 

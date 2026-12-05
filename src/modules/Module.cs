@@ -1,4 +1,5 @@
-﻿using System;
+﻿using HydraMenu.features;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -6,7 +7,7 @@ using System.Text.Json;
 
 namespace HydraMenu.modules
 {
-	internal abstract class Module
+	internal abstract class Module : IFeature
 	{
 		public readonly string name;
 		public readonly Type[] incompatibilities;

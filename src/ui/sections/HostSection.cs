@@ -35,22 +35,22 @@ namespace HydraMenu.ui.sections
 
 			bool hasAnticheat = Utilities.IsAnticheatPresent();
 
-			ModuleManager.banMidGame.Enabled = GUILayout.Toggle(ModuleManager.banMidGame.Enabled, "Be able to ban players mid-game");
-			ModuleManager.extendLobbyTimer.Enabled = GUILayout.Toggle(ModuleManager.extendLobbyTimer.Enabled, "Extend Lobby Timer");
+			Controls.FeatureToggle(ModuleManager.banMidGame, "Be able to ban players mid-game");
+			Controls.FeatureToggle(ModuleManager.extendLobbyTimer, "Extend Lobby Timer");
 
-			ModuleManager.flipSkeld.Enabled = GUILayout.Toggle(ModuleManager.flipSkeld.Enabled, "Use Flipped Skeld Map");
+			Controls.FeatureToggle(ModuleManager.flipSkeld, "Use Flipped Skeld Map");
 
-			ModuleManager.disableGameEnd.Enabled = GUILayout.Toggle(ModuleManager.disableGameEnd.Enabled, "Disable Game End");
-			ModuleManager.disableSporeTriggers.Enabled = GUILayout.Toggle(ModuleManager.disableSporeTriggers.Enabled, "Disable Spore Triggers");
-			ModuleManager.disableVentClean.Enabled = GUILayout.Toggle(ModuleManager.disableVentClean.Enabled, "Disable Vent Clean");
+			Controls.FeatureToggle(ModuleManager.disableGameEnd, "Disable Game End");
+			Controls.FeatureToggle(ModuleManager.disableSporeTriggers, "Disable Spore Triggers");
+			Controls.FeatureToggle(ModuleManager.disableVentClean, "Disable Vent Clean");
 
 			if(!hasAnticheat)
 			{
-				ModuleManager.disableZipline.Enabled = GUILayout.Toggle(ModuleManager.disableZipline.Enabled, "Disable Ziplines");
+				Controls.FeatureToggle(ModuleManager.disableZipline, "Disable Ziplines");
 			}
 
 			GUILayout.BeginHorizontal();
-			ModuleManager.blockLowLevels.Enabled = GUILayout.Toggle(ModuleManager.blockLowLevels.Enabled, $"Kick players with less than {ModuleManager.blockLowLevels.MinLevel} levels");
+			Controls.FeatureToggle(ModuleManager.blockLowLevels, $"Kick players with less than {ModuleManager.blockLowLevels.MinLevel} levels");
 			ModuleManager.blockLowLevels.MinLevel = (uint)GUILayout.HorizontalSlider(ModuleManager.blockLowLevels.MinLevel, 0, 100);
 			GUILayout.EndHorizontal();
 
@@ -126,14 +126,14 @@ namespace HydraMenu.ui.sections
 
 			GUILayout.Space(5);
 			GUILayout.Label("Assign roles for next round:");
-			ModuleManager.assignRoles.Enabled = GUILayout.Toggle(ModuleManager.assignRoles.Enabled, "Enabled");
+			Controls.FeatureToggle(ModuleManager.assignRoles, "Enabled");
 			GUILayout.Label($"Role to assign: {ModuleManager.assignRoles.AssignedRole}");
 			ModuleManager.assignRoles.AssignedRole = Controls.HorizontalRoleSlider(ModuleManager.assignRoles.AssignedRole);
 
 			GUILayout.Space(5);
 			GUILayout.Label("Meeting Controls:");
-			ModuleManager.disableMeetings.Enabled = GUILayout.Toggle(ModuleManager.disableMeetings.Enabled, "Disable Meetings");
-			Hydra.routines.reportBodySpam.Enabled = GUILayout.Toggle(Hydra.routines.reportBodySpam.Enabled, "Spam Report Bodies");
+			Controls.FeatureToggle(ModuleManager.disableMeetings, "Disable Meetings");
+			Controls.FeatureToggle(Hydra.routines.reportBodySpam, "Spam Report Bodies");
 			ModuleManager.voteImmune.Enabled = Controls.PlayerSpecificToggle("Vote Immune", PlayerControl.LocalPlayer, ModuleManager.voteImmune.targets);
 			Hydra.routines.voteSpammer.Enabled = Controls.GlobalPlayerSpecificToggle("Spam Votes", Hydra.routines.voteSpammer.targets);
 

@@ -51,6 +51,7 @@ namespace HydraMenu.modules
 
 		// Network Events
 		public static event Action<InnerNetObject> OnNetObjectSpawn;
+		public static event Action<InnerNetObject> OnNetObjectDespawn;
 
 		// The amount of votes the server needs before it kicks a player out of the lobby
 		private const byte VotekickThreshold = 3;
@@ -520,6 +521,15 @@ namespace HydraMenu.modules
 				}
 
 				PublishEvent(OnNetObjectSpawn, obj);
+			}
+		}
+
+		[HarmonyPatch(typeof(InnerNetClient), nameof(InnerNetClient.RemoveNetObject))]
+		class NetObjectRemove
+		{
+			static void Postfix(InnerNetObject obj)
+			{
+				PublishEvent(OnNetObjectDespawn, obj);
 			}
 		}
 
