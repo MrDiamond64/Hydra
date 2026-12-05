@@ -52,7 +52,8 @@ namespace HydraMenu.routines
 			Enabled = target != null;
 			timeElapsed = PET_DELAY;
 
-			if(target == null)
+			// If we are petting ourselves, then we do not have to worry about our player movement affecting our hand movement
+			if(target == PlayerControl.LocalPlayer || target == null)
 			{
 				PlayerControl.LocalPlayer.moveable = true;
 			}
