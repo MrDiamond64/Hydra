@@ -1,4 +1,5 @@
-﻿using HydraMenu.modules;
+﻿using HydraMenu.features;
+using HydraMenu.modules;
 using HydraMenu.network;
 using InnerNet;
 using UnityEngine;
@@ -6,14 +7,14 @@ using UnityEngine;
 namespace HydraMenu.routines
 {
 
-	public class PetPlayerRoutine : Routine
+	public class PetPlayerRoutine : Routine, IPlayerSpecificToggle
 	{
 		public PetPlayerRoutine() : base("PetPlayer") { }
 
 		// This can not be too low, otherwise the petting animation will snap and look unpleasant
-		public readonly float PET_DELAY = 0.60f;
+		private readonly float PET_DELAY = 0.60f;
 
-		public PlayerControl target;
+		private PlayerControl target;
 		private float timeElapsed = 0.0f;
 
 		public override void Run()
@@ -38,6 +39,28 @@ namespace HydraMenu.routines
 
 			batch.QueuePet(PlayerControl.LocalPlayer, PlayerControl.LocalPlayer.GetTruePosition(), petPosition);
 			batch.FinishBatch();
+		}
+
+		public PlayerControl GetTarget()
+		{
+			return target;
+		}
+
+		public void SetTarget(PlayerControl target)
+		{
+			this.target = target;
+			Enabled = target != null;
+			timeElapsed = PET_DELAY;
+
+			if(target == null)
+			{
+				PlayerControl.LocalPlayer.moveable = true;
+			}
+			else
+			{
+				PlayerControl.LocalPlayer.moveable = false;
+				PlayerControl.LocalPlayer.NetTransform.body.velocity = Vector2.zero;
+			}
 		}
 
 		private void OnPlayerDisconnect(ClientData client, DisconnectReasons reason)

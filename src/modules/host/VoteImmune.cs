@@ -1,15 +1,16 @@
 ﻿using Hazel;
+using HydraMenu.features;
 using HydraMenu.network;
 using System.Collections.Generic;
 using System.Linq;
 
 namespace HydraMenu.modules.host
 {
-	internal class VoteImmune : Module
+	internal class VoteImmune : Module, IMultiPlayerSpecificToggle
 	{
 		public VoteImmune() : base("VoteImmune") { }
 
-		public readonly HashSet<int> targets = new HashSet<int>();
+		private readonly HashSet<int> targets = new HashSet<int>();
 
 		private void OnPlayerCastVote(NetworkedPlayerInfo voter, NetworkedPlayerInfo votee)
 		{
@@ -44,6 +45,23 @@ namespace HydraMenu.modules.host
 				batch.QueueDataFlag(MeetingHud.Instance.NetId, writer);
 				batch.FinishBatch();
 			}
+		}
+
+		public bool IsTarget(PlayerControl player)
+		{
+			return targets.Contains(player.GetHashCode());
+		}
+
+		public void AddTarget(PlayerControl target)
+		{
+			targets.Add(target.GetHashCode());
+			Enabled = targets.Count != 0;
+		}
+
+		public void RemoveTarget(PlayerControl target)
+		{
+			targets.Remove(target.GetHashCode());
+			Enabled = targets.Count != 0;
 		}
 
 		protected override void OnEnable()

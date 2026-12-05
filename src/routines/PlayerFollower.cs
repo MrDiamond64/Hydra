@@ -1,14 +1,15 @@
-﻿using HydraMenu.modules;
+﻿using HydraMenu.features;
+using HydraMenu.modules;
 using InnerNet;
 using UnityEngine;
 
 namespace HydraMenu.routines
 {
-	public class PlayerFollowerRoutine : Routine
+	public class PlayerFollowerRoutine : Routine, IPlayerSpecificToggle
 	{
 		public PlayerFollowerRoutine() : base("PlayerFollower") { }
 
-		public PlayerControl target;
+		private PlayerControl target;
 
 		public override void Run()
 		{
@@ -25,6 +26,17 @@ namespace HydraMenu.routines
 
 			// We could probably see how haunting as a ghost makes the follower walks towards a player's position so we don't have to directly teleport, but this works fine for now
 			PlayerControl.LocalPlayer.transform.position = target.transform.position;
+		}
+
+		public PlayerControl GetTarget()
+		{
+			return target;
+		}
+
+		public void SetTarget(PlayerControl target)
+		{
+			this.target = target;
+			Enabled = target != null;
 		}
 
 		private void OnPlayerDisconnect(ClientData client, DisconnectReasons reason)

@@ -86,11 +86,11 @@ namespace HydraMenu.ui
 			return (int)GUILayout.HorizontalSlider(currentVent, firstKey, vents.Count - 1);
 		}
 
-		public static bool PlayerSpecificToggle(string label, PlayerControl selectedPlayer, ref PlayerControl currentPlayer)
+		public static void PlayerSpecificToggle(string label, IPlayerSpecificToggle feature, PlayerControl selectedPlayer)
 		{
 			GUIStyle toggle = new GUIStyle(GUI.skin.toggle);
 			// We do not want the toggle to appear as enabled if selectedPlayer and currentPlayer are both null
-			bool isCurrentSelection = selectedPlayer != null && selectedPlayer == currentPlayer;
+			bool isCurrentSelection = selectedPlayer != null && selectedPlayer == feature.GetTarget();
 
 			if(isCurrentSelection)
 			{
@@ -104,17 +104,14 @@ namespace HydraMenu.ui
 			// Using a GUILayout.Button disguised as a toggle that triggers only when the button is pressed is more practical here
 			if(GUILayout.Button(label, toggle))
 			{
-				currentPlayer = isCurrentSelection ? null : selectedPlayer;
+				feature.SetTarget(isCurrentSelection ? null : selectedPlayer);
 			}
-
-			// If current player is not null, then the module (or routine) should be enabled
-			return currentPlayer != null;
 		}
 
-		public static bool PlayerSpecificToggle(string label, PlayerControl selectedPlayer, HashSet<int> currentPlayers)
+		public static void PlayerSpecificToggle(string label, IMultiPlayerSpecificToggle feature, PlayerControl selectedPlayer)
 		{
 			GUIStyle toggle = new GUIStyle(GUI.skin.toggle);
-			bool isSelected = selectedPlayer != null && currentPlayers.Contains(selectedPlayer.GetHashCode());
+			bool isSelected = selectedPlayer != null && feature.IsTarget(selectedPlayer);
 
 			if(isSelected)
 			{
@@ -130,21 +127,19 @@ namespace HydraMenu.ui
 			{
 				if(!isSelected)
 				{
-					currentPlayers.Add(selectedPlayer.GetHashCode());
+					feature.AddTarget(selectedPlayer);
 				}
 				else
 				{
-					currentPlayers.Remove(selectedPlayer.GetHashCode());
+					feature.RemoveTarget(selectedPlayer);
 				}
 			}
-
-			return currentPlayers.Count != 0;
 		}
 
-		public static bool GlobalPlayerSpecificToggle(string label, HashSet<int> currentPlayers)
+		public static void GlobalPlayerSpecificToggle(string label, IGlobalPlayerToggle feature)
 		{
 			GUIStyle toggle = new GUIStyle(GUI.skin.toggle);
-			bool enabled = currentPlayers.Count != 0;
+			bool enabled = feature.IsGlobal();
 
 			if(enabled)
 			{
@@ -155,17 +150,8 @@ namespace HydraMenu.ui
 
 			if(GUILayout.Button(label, toggle))
 			{
-				if(!enabled)
-				{
-					currentPlayers.Add(int.MaxValue);
-				}
-				else
-				{
-					currentPlayers.Clear();
-				}
+				feature.SetGlobal(!enabled);
 			}
-
-			return currentPlayers.Count != 0;
 		}
 
 		public static void DrawCrewmateColorBox(Rect rect, NetworkedPlayerInfo player)

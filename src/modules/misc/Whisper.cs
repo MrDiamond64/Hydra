@@ -1,11 +1,12 @@
 ﻿using HarmonyLib;
+using HydraMenu.features;
 using HydraMenu.network;
 using InnerNet;
 using UnityEngine;
 
 namespace HydraMenu.modules.misc
 {
-	internal class Whisper : Module
+	internal class Whisper : Module, IPlayerSpecificToggle
 	{
 		public Whisper() : base("Whisper") { }
 
@@ -14,7 +15,7 @@ namespace HydraMenu.modules.misc
 			get { return ModuleManager.whisper; }
 		}
 
-		public PlayerControl target;
+		private PlayerControl target;
 
 		[HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.RpcSendChat))]
 		class OnChat
@@ -63,6 +64,17 @@ namespace HydraMenu.modules.misc
 			{
 				HudManager.Instance.Chat.chatBubblePool.Reclaim(bubble);
 			}
+		}
+
+		public PlayerControl GetTarget()
+		{
+			return target;
+		}
+
+		public void SetTarget(PlayerControl target)
+		{
+			this.target = target;
+			Enabled = target != null;
 		}
 
 		private void OnPlayerDisconnect(ClientData client, DisconnectReasons reason)

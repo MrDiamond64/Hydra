@@ -134,8 +134,8 @@ namespace HydraMenu.ui.sections
 			GUILayout.Label("Meeting Controls:");
 			Controls.FeatureToggle(ModuleManager.disableMeetings, "Disable Meetings");
 			Controls.FeatureToggle(Hydra.routines.reportBodySpam, "Spam Report Bodies");
-			ModuleManager.voteImmune.Enabled = Controls.PlayerSpecificToggle("Vote Immune", PlayerControl.LocalPlayer, ModuleManager.voteImmune.targets);
-			Hydra.routines.voteSpammer.Enabled = Controls.GlobalPlayerSpecificToggle("Spam Votes", Hydra.routines.voteSpammer.targets);
+			Controls.PlayerSpecificToggle("Vote Immune", ModuleManager.voteImmune, PlayerControl.LocalPlayer);
+			Controls.GlobalPlayerSpecificToggle("Spam Votes", Hydra.routines.voteSpammer);
 
 			if(GUILayout.Button("Close Meeting"))
 			{
@@ -178,7 +178,7 @@ namespace HydraMenu.ui.sections
 				batch.FinishBatch();
 			}
 
-			Hydra.routines.discoHost.Enabled = Controls.GlobalPlayerSpecificToggle("Disco Party", Hydra.routines.discoHost.targets);
+			Controls.GlobalPlayerSpecificToggle("Disco Party", Hydra.routines.discoHost);
 
 			GUILayout.Label($"Color randomization delay: {Hydra.routines.discoHost.RandomizationDelay:F2}s");
 			Hydra.routines.discoHost.RandomizationDelay = GUILayout.HorizontalSlider(Hydra.routines.discoHost.RandomizationDelay, 0.1f, 2.0f);

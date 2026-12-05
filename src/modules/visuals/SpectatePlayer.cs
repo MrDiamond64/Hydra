@@ -1,13 +1,25 @@
-﻿using InnerNet;
+﻿using HydraMenu.features;
+using InnerNet;
 using UnityEngine;
 
 namespace HydraMenu.modules.visuals
 {
-	internal class SpectatePlayer : Module
+	internal class SpectatePlayer : Module, IPlayerSpecificToggle
 	{
 		public SpectatePlayer() : base("SpectatePlayer") { }
 
-		public PlayerControl target;
+		private PlayerControl target;
+
+		public PlayerControl GetTarget()
+		{
+			return target;
+		}
+
+		public void SetTarget(PlayerControl target)
+		{
+			this.target = target;
+			Enabled = target != null;
+		}
 
 		private void OnPlayerDisconnect(ClientData client, DisconnectReasons reason)
 		{

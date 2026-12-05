@@ -154,18 +154,18 @@ namespace HydraMenu.ui.sections
 
 			GUILayout.Label(playerInfo);
 
-			ModuleManager.spectatePlayer.Enabled = Controls.PlayerSpecificToggle("Spectate", target, ref ModuleManager.spectatePlayer.target);
-			Hydra.routines.petPlayer.Enabled = Controls.PlayerSpecificToggle("Pet Player", target, ref Hydra.routines.petPlayer.target);
-			Hydra.routines.playerFollower.Enabled = Controls.PlayerSpecificToggle("Follow", target, ref Hydra.routines.playerFollower.target);
-			Hydra.routines.jailPlayer.Enabled = Controls.PlayerSpecificToggle("Place in Jail", target, Hydra.routines.jailPlayer.targets);
-			Hydra.routines.teleportSpammer.Enabled = Controls.PlayerSpecificToggle("Spam Teleports", target, Hydra.routines.teleportSpammer.targets);
+			Controls.PlayerSpecificToggle("Spectate", ModuleManager.spectatePlayer, target);
+			Controls.PlayerSpecificToggle("Pet Player", Hydra.routines.petPlayer, target);
+			Controls.PlayerSpecificToggle("Follow", Hydra.routines.playerFollower, target);
+			Controls.PlayerSpecificToggle("Place in Jail", Hydra.routines.jailPlayer, target);
+			Controls.PlayerSpecificToggle("Spam Teleports", Hydra.routines.teleportSpammer, target);
 
 			if(!hasAnticheat)
 			{
-				Hydra.routines.ziplineSpammer.Enabled = Controls.PlayerSpecificToggle("Spam Zipline", target, Hydra.routines.ziplineSpammer.targets);
+				Controls.PlayerSpecificToggle("Spam Zipline", Hydra.routines.ziplineSpammer, target);
 			}
 
-			ModuleManager.whisper.Enabled = Controls.PlayerSpecificToggle("Whisper", target, ref ModuleManager.whisper.target);
+			Controls.PlayerSpecificToggle("Whisper", ModuleManager.whisper, target);
 
 			GUILayout.BeginHorizontal();
 			if(GUILayout.Button("Teleport"))
@@ -226,11 +226,11 @@ namespace HydraMenu.ui.sections
 			GUILayout.Space(5);
 			GUILayout.Label("Host Only Features:" + (AmongUsClient.Instance.AmHost ? "" : "\n(Using these will get you kicked!)"));
 
-			ModuleManager.autoReportBodies.Enabled = Controls.PlayerSpecificToggle("Auto Report Bodies As", target, ref ModuleManager.autoReportBodies.target);
-			Hydra.routines.discoHost.Enabled = Controls.PlayerSpecificToggle("Disco Mode", target, Hydra.routines.discoHost.targets);
-			Hydra.routines.infiniteRoleCooldown.Enabled = Controls.PlayerSpecificToggle("Infinite Role Cooldown", target, Hydra.routines.infiniteRoleCooldown.targets);
-			ModuleManager.voteImmune.Enabled = Controls.PlayerSpecificToggle("Vote Immune", target, ModuleManager.voteImmune.targets);
-			Hydra.routines.voteSpammer.Enabled = Controls.PlayerSpecificToggle("Spam Votes As", target, Hydra.routines.voteSpammer.targets);
+			Controls.PlayerSpecificToggle("Auto Report Bodies As", ModuleManager.autoReportBodies, target);
+			Controls.PlayerSpecificToggle("Disco Mode", Hydra.routines.discoHost, target);
+			Controls.PlayerSpecificToggle("Infinite Role Cooldown", Hydra.routines.infiniteRoleCooldown, target);
+			Controls.PlayerSpecificToggle("Vote Immune", ModuleManager.voteImmune, target);
+			Controls.PlayerSpecificToggle("Spam Votes As", Hydra.routines.voteSpammer, target);
 
 			if(GUILayout.Button("Revive Player"))
 			{

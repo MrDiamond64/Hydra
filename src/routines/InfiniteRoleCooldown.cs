@@ -1,14 +1,15 @@
-﻿using HydraMenu.network;
+﻿using HydraMenu.features;
+using HydraMenu.network;
 using System.Collections.Generic;
 using UnityEngine;
 
 namespace HydraMenu.routines
 {
-	internal class InfiniteRoleCooldown : Routine
+	internal class InfiniteRoleCooldown : Routine, IMultiPlayerSpecificToggle
 	{
 		public InfiniteRoleCooldown() : base("InfiniteRoleCooldown") { }
 
-		public readonly HashSet<int> targets = new HashSet<int>();
+		private readonly HashSet<int> targets = new HashSet<int>();
 
 		private readonly float CHECK_DELAY = 4.0f;
 		private float timeElapsed = 0f;
@@ -56,6 +57,23 @@ namespace HydraMenu.routines
 			}
 
 			return PlayerControl.LocalPlayer;
+		}
+
+		public bool IsTarget(PlayerControl player)
+		{
+			return targets.Contains(player.GetHashCode());
+		}
+
+		public void AddTarget(PlayerControl target)
+		{
+			targets.Add(target.GetHashCode());
+			Enabled = targets.Count != 0;
+		}
+
+		public void RemoveTarget(PlayerControl target)
+		{
+			targets.Remove(target.GetHashCode());
+			Enabled = targets.Count != 0;
 		}
 
 		protected override void OnEnable()

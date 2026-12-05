@@ -1,18 +1,19 @@
-﻿using System.Collections.Generic;
+﻿using HydraMenu.features;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace HydraMenu.routines
 {
 	// This could be implemented as a postfix patch of CustomNetworkTransform::Deserialize or as a routine
 	// It took me a while, but I concluded that using a routine is a more elegant design choice
-	public class JailPlayerRoutine : Routine
+	public class JailPlayerRoutine : Routine, IMultiPlayerSpecificToggle
 	{
 		public JailPlayerRoutine() : base("JailPlayer") { }
 
-		public readonly HashSet<int> targets = new HashSet<int>();
+		private readonly HashSet<int> targets = new HashSet<int>();
 
 		// For the sake of performance, only check if players are outside the jail every 500ms
-		public readonly float DELAY = 0.5f;
+		private readonly float DELAY = 0.5f;
 		private float timeElapsed = 0f;
 
 		public override void Run()
@@ -91,6 +92,23 @@ namespace HydraMenu.routines
 					ventId = 12;
 					break;
 			}
+		}
+
+		public bool IsTarget(PlayerControl player)
+		{
+			return targets.Contains(player.GetHashCode());
+		}
+
+		public void AddTarget(PlayerControl target)
+		{
+			targets.Add(target.GetHashCode());
+			Enabled = targets.Count != 0;
+		}
+
+		public void RemoveTarget(PlayerControl target)
+		{
+			targets.Remove(target.GetHashCode());
+			Enabled = targets.Count != 0;
 		}
 
 		protected override void OnEnable()

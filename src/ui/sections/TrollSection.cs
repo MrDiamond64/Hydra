@@ -27,7 +27,7 @@ namespace HydraMenu.ui.sections
 
 			Controls.FeatureToggle(ModuleManager.blackout, "Blackout");
 			Controls.FeatureToggle(ModuleManager.crashLobby, "Queue Lobby Crash");
-			ModuleManager.autoReportBodies.Enabled = Controls.PlayerSpecificToggle("Auto Report Bodies", PlayerControl.LocalPlayer, ref ModuleManager.autoReportBodies.target);
+			Controls.PlayerSpecificToggle("Auto Report Bodies", ModuleManager.autoReportBodies, PlayerControl.LocalPlayer);
 			Controls.FeatureToggle(Hydra.routines.autoTriggerSpores, "Auto Trigger Spores");
 			Controls.FeatureToggle(ModuleManager.disableCameras, "Disable Security Cameras");
 			Controls.FeatureToggle(ModuleManager.disableCloseDoors, "Disable Close Doors");
@@ -38,7 +38,7 @@ namespace HydraMenu.ui.sections
 			if(!hasAnticheat)
 			{
 				Controls.FeatureToggle(Hydra.routines.spamInfluencerCues, "Spam Influencer Cues");
-				Hydra.routines.ziplineSpammer.Enabled = Controls.GlobalPlayerSpecificToggle("Zipline Spammer", Hydra.routines.ziplineSpammer.targets);
+				Controls.GlobalPlayerSpecificToggle("Zipline Spammer", Hydra.routines.ziplineSpammer);
 
 				GUILayout.BeginHorizontal();
 				if(GUILayout.Button("Randomize Start Timer"))
@@ -96,7 +96,7 @@ namespace HydraMenu.ui.sections
 
 			GUILayout.Space(5);
 			GUILayout.Label("Vent Teleport:");
-			Hydra.routines.teleportSpammer.Enabled = Controls.GlobalPlayerSpecificToggle("Teleport Flooder", Hydra.routines.teleportSpammer.targets);
+			Controls.GlobalPlayerSpecificToggle("Teleport Flooder", Hydra.routines.teleportSpammer);
 
 			GUILayout.Label($"Teleport everyone to vent: {vents.GetValueOrDefault(selectedVent, "N/A")}");
 			selectedVent = Controls.HorizontalVentSlider(vents, selectedVent);
