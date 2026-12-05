@@ -16,7 +16,7 @@ namespace HydraMenu.routines
 		private readonly float SEND_DELAY = 4.0f;
 		private float timeElapsed = 0.0f;
 
-		private System.Random rnd = new System.Random();
+		private readonly System.Random rnd = new System.Random();
 
 		public override void Run()
 		{
@@ -24,6 +24,15 @@ namespace HydraMenu.routines
 			if(timeElapsed < SEND_DELAY) return;
 			timeElapsed = 0.0f;
 
+			byte[] sprites = GetRandomSprites();
+
+			BatchedMessage batch = new BatchedMessage();
+			batch.QueueSpiritGuideMessage(sprites);
+			batch.FinishBatch();
+		}
+
+		private byte[] GetRandomSprites()
+		{
 			byte[] sprites = new byte[MAX_SPRITE_COUNT];
 			int possibleSpriteCount = ShipStatus.Instance.socialMediumFeedSystem.PossibleSpriteList.Count;
 
@@ -32,9 +41,7 @@ namespace HydraMenu.routines
 				sprites[i] = (byte)rnd.Next(0, possibleSpriteCount);
 			}
 
-			BatchedMessage batch = new BatchedMessage();
-			batch.QueueSpiritGuideMessage(sprites);
-			batch.FinishBatch();
+			return sprites;
 		}
 
 		protected override void OnEnable()

@@ -82,7 +82,7 @@ namespace HydraMenu.ui
 				style.alignment = TextAnchor.MiddleLeft;
 				style.padding.bottom = 1;
 				style.padding.left = (int)(13 * MainUI.scale);
-				style.fontSize = (int)(MainUI.scale * 14);
+				style.fontSize = (int)(14 * MainUI.scale);
 
 				return style;
 			}

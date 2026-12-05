@@ -1,4 +1,5 @@
-﻿using HydraMenu.modules;
+﻿using AmongUs.GameOptions;
+using HydraMenu.modules;
 using HydraMenu.network;
 using UnityEngine;
 
@@ -10,6 +11,9 @@ namespace HydraMenu.routines
 
 		private readonly float PHANTOM_DELAY = 0.05f;
 		private float timeElapsed = 0.0f;
+
+		private bool _revertRole = false;
+		private RoleTypes _oldRole = RoleTypes.Crewmate;
 
 		public override void Run()
 		{
@@ -35,6 +39,8 @@ namespace HydraMenu.routines
 
 		protected override void OnEnable()
 		{
+			EventCoordinator.OnPlayerMurder += OnPlayerMurder;
+
 			if(PlayerControl.LocalPlayer == null || PlayerControl.LocalPlayer.Data == null)
 			{
 				Hydra.notifications.Send("Glitter Bomb", "You must be inside of a game in order for this feature to work.", 10);
@@ -42,19 +48,40 @@ namespace HydraMenu.routines
 				return;
 			}
 
-			if(PlayerControl.LocalPlayer.Data.RoleType != AmongUs.GameOptions.RoleTypes.Phantom)
+			// The Phantom animations can only play if our current role is Phantom
+			// Try to set our role to Phantom if possible in order to get the animation to show
+			bool amPhantom = PlayerControl.LocalPlayer.Data.RoleType == RoleTypes.Phantom;
+			bool canChangeRole = (!Utilities.IsAnticheatPresent() || AmongUsClient.Instance.AmHost) && !PlayerControl.LocalPlayer.roleAssigned;
+			_revertRole = !amPhantom && canChangeRole;
+
+			if(!amPhantom && !canChangeRole)
 			{
 				Hydra.notifications.Send("Glitter Bomb", "You must be Phantom in order for this feature to work.", 10);
 				Enabled = false;
 				return;
 			}
 
-			EventCoordinator.OnPlayerMurder += OnPlayerMurder;
+			if(!amPhantom)
+			{
+				_revertRole = true;
+				_oldRole = PlayerControl.LocalPlayer.Data.RoleType;
+
+				BatchedMessage batch = new BatchedMessage();
+				batch.QueueSetRole(PlayerControl.LocalPlayer, RoleTypes.Phantom, true);
+				batch.FinishBatch();
+			}
 		}
 
 		protected override void OnDisable()
 		{
 			EventCoordinator.OnPlayerMurder -= OnPlayerMurder;
+
+			if(_revertRole && PlayerControl.LocalPlayer != null && PlayerControl.LocalPlayer.Data != null)
+			{
+				BatchedMessage batch = new BatchedMessage();
+				batch.QueueSetRole(PlayerControl.LocalPlayer, _oldRole, true);
+				batch.FinishBatch();
+			}
 		}
 	}
 }
