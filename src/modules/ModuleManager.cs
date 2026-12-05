@@ -30,6 +30,7 @@ namespace HydraMenu.modules
 		public static VoteImmune voteImmune = new VoteImmune();
 
 		// Misc
+		public static AutoRejoinGame autoRejoinGame = new AutoRejoinGame();
 		public static ChatLogger chatLogger = new ChatLogger();
 		public static NPIShim npiShim = new NPIShim();
 		public static Whisper whisper = new Whisper();
@@ -109,6 +110,7 @@ namespace HydraMenu.modules
 				tempBanAll,
 				voteImmune,
 
+				autoRejoinGame,
 				chatLogger,
 				// npiShim,
 				whisper,
