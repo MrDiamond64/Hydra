@@ -20,40 +20,17 @@ namespace HydraMenu.modules.protections
 			get { return ModuleManager.antiCrash; }
 		}
 
-		private bool gameFullyLoaded = false;
-
 		[HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.ReportDeadBody))]
 		class OnCallMeeting
 		{
 			static bool Prefix(PlayerControl __instance)
 			{
-				if(!Instance.Enabled || Instance.gameFullyLoaded) return true;
+				// GameManager::GameHasStarted is set to true after the intro cutscene, when the game has fully loaded
+				if(!Instance.Enabled || GameManager.Instance.GameHasStarted) return true;
 
 				Hydra.notifications.Send("Protections Alert", $"{__instance.Data.PlayerName} attempted to use a lobby crash exploit!");
 				return false;
 			}
-		}
-
-		private void OnGameStart()
-		{
-			gameFullyLoaded = false;
-		}
-
-		private void OnGameLoad()
-		{
-			gameFullyLoaded = true;
-		}
-
-		protected override void OnEnable()
-		{
-			EventCoordinator.OnGameStart += OnGameStart;
-			EventCoordinator.OnGameLoad += OnGameLoad;
-		}
-
-		protected override void OnDisable()
-		{
-			EventCoordinator.OnGameStart -= OnGameStart;
-			EventCoordinator.OnGameLoad -= OnGameLoad;
 		}
 	}
 }
