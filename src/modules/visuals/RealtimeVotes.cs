@@ -46,7 +46,7 @@ namespace HydraMenu.modules.visuals
 			ClearBloopedVotes();
 		}
 
-		private void BloopAllVotes()
+		public void BloopAllVotes()
 		{
 			MeetingHud.Instance.SkippedVoting.gameObject.SetActive(true);
 
@@ -62,7 +62,7 @@ namespace HydraMenu.modules.visuals
 			}
 		}
 
-		private void ClearBloopedVotes()
+		public void ClearBloopedVotes()
 		{
 			MeetingHud.Instance.SkippedVoting.gameObject.SetActive(false);
 

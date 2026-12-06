@@ -25,5 +25,27 @@ namespace HydraMenu.modules.visuals
 				return false;
 			}
 		}
+
+		private void RebloopAllVotes()
+		{
+			ModuleManager.realtimeVotes.ClearBloopedVotes();
+			ModuleManager.realtimeVotes.BloopAllVotes();
+		}
+
+		protected override void OnEnable()
+		{
+			if(MeetingHud.Instance != null)
+			{
+				RebloopAllVotes();
+			}
+		}
+
+		protected override void OnDisable()
+		{
+			if(MeetingHud.Instance != null)
+			{
+				RebloopAllVotes();
+			}
+		}
 	}
 }
