@@ -1,4 +1,5 @@
 ﻿using AmongUs.GameOptions;
+using InnerNet;
 
 namespace HydraMenu.modules.protections
 {
@@ -15,6 +16,11 @@ namespace HydraMenu.modules.protections
 		{
 			if(!AmongUsClient.Instance.AmHost || ModuleManager.tempBanAll.Enabled) return;
 
+			SendBypassOptions();
+		}
+
+		private void SendBypassOptions()
+		{
 			PlayerControl player = Utilities.GetRandomPlayer();
 			if(player == null) return;
 
@@ -28,11 +34,22 @@ namespace HydraMenu.modules.protections
 		protected override void OnEnable()
 		{
 			EventCoordinator.OnGameStart += OnGameStart;
+
+			if(AmongUsClient.Instance != null && AmongUsClient.Instance.AmHost && AmongUsClient.Instance.GameState == InnerNetClient.GameStates.Started)
+			{
+				SendBypassOptions();
+			}
 		}
 
 		protected override void OnDisable()
 		{
 			EventCoordinator.OnGameStart -= OnGameStart;
+
+			if(AmongUsClient.Instance != null && AmongUsClient.Instance.AmHost && AmongUsClient.Instance.GameState == InnerNetClient.GameStates.Started)
+			{
+				// Resend our actual game options to revert the shapeshift ratelimit bypass
+				GameManager.Instance.LogicOptions.SetDirty();
+			}
 		}
 	}
 }
