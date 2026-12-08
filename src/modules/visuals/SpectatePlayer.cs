@@ -44,9 +44,6 @@ namespace HydraMenu.modules.visuals
 				return;
 			}
 
-			FollowerCamera camera = Camera.main.GetComponent<FollowerCamera>();
-			camera.SetTarget(target);
-
 			HudManager.Instance.ShadowQuad.gameObject.SetActive(false);
 
 			EventCoordinator.OnPlayerDisconnect += OnPlayerDisconnect;

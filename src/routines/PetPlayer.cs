@@ -13,14 +13,12 @@ namespace HydraMenu.routines
 
 		// This can not be too low, otherwise the petting animation will snap and look unpleasant
 		private readonly float PET_DELAY = 0.60f;
+		private float timeElapsed = 0.0f;
 
 		private PlayerControl target;
-		private float timeElapsed = 0.0f;
 
 		public override void Run()
 		{
-			if(PlayerControl.LocalPlayer == null || target == null) return;
-
 			timeElapsed += Time.deltaTime;
 			if(timeElapsed < PET_DELAY) return;
 			timeElapsed = 0.0f;
