@@ -390,7 +390,7 @@ namespace HydraMenu.ui.sections
 
 			if(GUILayout.Button("Set Level"))
 			{
-				Utilities.SetPlayerLevel(target, selectedLevel);
+				Utilities.SetPlayerLevel(target, selectedLevel - 1);
 			}
 			GUILayout.EndHorizontal();
 		}
