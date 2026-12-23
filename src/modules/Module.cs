@@ -40,6 +40,8 @@ namespace HydraMenu.modules
 
 		protected virtual void OnEnable()
 		{
+			Hydra.Log.LogMessage($"Module {name} was enabled");
+
 			// Handle module incompatibilities
 			if(Hydra.modules != null)
 			{
@@ -53,7 +55,10 @@ namespace HydraMenu.modules
 			}
 		}
 
-		protected virtual void OnDisable() { }
+		protected virtual void OnDisable()
+		{
+			Hydra.Log.LogMessage($"Module {name} was disabled");
+		}
 
 		public Dictionary<string, JsonElement> GetConfigData()
 		{

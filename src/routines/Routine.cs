@@ -37,8 +37,15 @@ namespace HydraMenu.routines
 
 		public abstract void Run();
 
-		protected virtual void OnEnable() { }
-		protected virtual void OnDisable() { }
+		protected virtual void OnEnable()
+		{
+			Hydra.Log.LogMessage($"Routine {name} was enabled");
+		}
+
+		protected virtual void OnDisable()
+		{
+			Hydra.Log.LogMessage($"Routine {name} was disabled");
+		}
 
 		public Dictionary<string, JsonElement> GetConfigData()
 		{

@@ -32,16 +32,21 @@ namespace HydraMenu.modules.troll
 
 		public void SetTarget(PlayerControl target)
 		{
-			this.target = target;
-			if(target != null)
+			if((Utilities.IsAnticheatPresent() && !AmongUsClient.Instance.AmHost) && target != PlayerControl.LocalPlayer && target != null)
 			{
-				Enabled = true;
+				Hydra.notifications.Send("Auto Report Bodies", "You must be the host in order to make other players automatically report bodies.");
+				return;
 			}
+
+			this.target = target;
+			Enabled = target != null;
 		}
 
 		protected override void OnEnable()
 		{
 			EventCoordinator.OnPlayerMurder += OnPlayerMurder;
+
+			base.OnEnable();
 		}
 
 		protected override void OnDisable()
@@ -49,6 +54,8 @@ namespace HydraMenu.modules.troll
 			target = null;
 
 			EventCoordinator.OnPlayerMurder -= OnPlayerMurder;
+
+			base.OnDisable();
 		}
 	}
 }
