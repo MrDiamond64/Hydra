@@ -12,12 +12,6 @@ namespace HydraMenu.modules.host
 
 		private void SwapMapAssets()
 		{
-			if(AmongUsClient.Instance == null)
-			{
-				Enabled = false;
-				return;
-			}
-
 			// ShipPrefabs is a list corresponding map IDs to their map
 			// ID 0 is Skeld, 1 is Mira, 2 is Polus, and 3 is Dleks
 			// If we want to be able to spawn in Dleks (as this is normally inaccessible) we can swap the two elements
@@ -49,16 +43,24 @@ namespace HydraMenu.modules.host
 
 		protected override void OnEnable()
 		{
+			EventCoordinator.OnApplicationStart += SwapMapAssets;
 			EventCoordinator.OnNetObjectSpawn += OnNetObjectSpawn;
 
-			SwapMapAssets();
+			if(AmongUsClient.Instance != null)
+			{
+				SwapMapAssets();
+			}
 		}
 
 		protected override void OnDisable()
 		{
+			EventCoordinator.OnApplicationStart -= SwapMapAssets;
 			EventCoordinator.OnNetObjectSpawn -= OnNetObjectSpawn;
 
-			SwapMapAssets();
+			if(AmongUsClient.Instance != null)
+			{
+				SwapMapAssets();
+			}
 		}
 	}
 }
