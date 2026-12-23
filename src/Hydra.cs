@@ -2,11 +2,9 @@
 using BepInEx.Logging;
 using BepInEx.Unity.IL2CPP;
 using HarmonyLib;
-using HydraMenu.assets;
 using HydraMenu.modules;
 using HydraMenu.routines;
 using HydraMenu.ui;
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace HydraMenu;
@@ -59,24 +57,5 @@ internal class Hydra : BasePlugin
 
 		ModManager.Instance.ModStamp.enabled = false;
 		ModManager.Instance.gameObject.SetActive(false);
-	}
-
-	[HarmonyPatch(typeof(MainMenuManager), nameof(MainMenuManager.Awake))]
-	class OnGameLoad
-	{
-		public static void Postfix()
-		{
-			int broadcastVersion = Constants.GetBroadcastVersion();
-
-			if(!GameAssets.BroadcastVersions.ContainsKey(broadcastVersion))
-			{
-				Log.LogWarning($"BroadcastVersion list is missing broadcast version {broadcastVersion}");
-
-				GameAssets.BroadcastVersions.Add(broadcastVersion, ReferenceDataManager.Instance.Refdata.userFacingVersion);
-			}
-
-			Log.LogInfo("Adding mod stamp");
-			ModManager.Instance.ShowModStamp();
-		}
 	}
 }

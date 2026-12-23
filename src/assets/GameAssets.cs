@@ -47,8 +47,8 @@ namespace HydraMenu.assets
 			{ 50663400, "18.0.0 (build 7348)" }, // iOS
 			{ 50663650, "19.0.0 (build 7488)" }, // iOS
 			{ 50663600, "19.0.0 (build 7489)" }, // PC
-			{ 50666750, "19.0.1 (build 7616) "}, // iOS
-			{ 50665250, "19.1.0 (build 7784)" } // PC
+			{ 50666750, "19.0.1 (build 7616) / 19.1.0 (build 7783)"}, // iOS
+			{ 50665250, "19.1.0 (build 7784)" }, // PC
 		};
 
 		public static readonly SortedList<int, string> PlayerPlatforms = new SortedList<int, string>()

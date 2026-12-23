@@ -380,7 +380,7 @@ namespace HydraMenu.ui.sections
 			// In SpooferSection we also have buttons such as -100 and +100 for more granular control over the player's level
 			// but looking back I really do not like that code and would rather not duplicate it...
 			GUILayout.Label($"Change level to: {selectedLevel}");
-			selectedLevel = (uint)GUILayout.HorizontalSlider(selectedLevel, 0, 200);
+			selectedLevel = (uint)GUILayout.HorizontalSlider(selectedLevel, 1, 200);
 
 			GUILayout.BeginHorizontal();
 			if(GUILayout.Button("Funny Level"))

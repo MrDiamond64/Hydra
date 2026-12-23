@@ -33,6 +33,7 @@ namespace HydraMenu.modules
 		public static AutoRejoinGame autoRejoinGame = new AutoRejoinGame();
 		public static ChatLogger chatLogger = new ChatLogger();
 		public static NPIShim npiShim = new NPIShim();
+		public static UnlockFPS unlockFPS = new UnlockFPS();
 		public static Whisper whisper = new Whisper();
 
 		// Protections
@@ -113,6 +114,7 @@ namespace HydraMenu.modules
 				autoRejoinGame,
 				chatLogger,
 				// npiShim,
+				unlockFPS,
 				whisper,
 
 				antiCrash,

@@ -13,6 +13,8 @@ namespace HydraMenu.modules
 {
 	internal class EventCoordinator
 	{
+		public static event Action OnApplicationStart;
+
 		// Game Events
 		public static event Action OnGameStart;
 		public static event Action OnGameLoad;
@@ -57,6 +59,28 @@ namespace HydraMenu.modules
 		private const byte VotekickThreshold = 3;
 
 		public static readonly HashSet<Il2CppSystem.Type> ShipNetObjects = [Il2CppType.From(typeof(ShipStatus)), Il2CppType.From(typeof(SkeldShipStatus)), Il2CppType.From(typeof(MiraShipStatus)), Il2CppType.From(typeof(PolusShipStatus)), Il2CppType.From(typeof(AirshipStatus)), Il2CppType.From(typeof(FungleShipStatus))];
+
+		[HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.Awake))]
+		class ApplicationStart
+		{
+			static void Postfix()
+			{
+				int broadcastVersion = Constants.GetBroadcastVersion();
+				Hydra.Log.LogMessage($"Current broadcast version: {broadcastVersion}");
+
+				if(!GameAssets.BroadcastVersions.ContainsKey(broadcastVersion))
+				{
+					Hydra.Log.LogWarning($"BroadcastVersion list is missing broadcast version {broadcastVersion}");
+
+					GameAssets.BroadcastVersions.Add(broadcastVersion, ReferenceDataManager.Instance.Refdata.userFacingVersion);
+				}
+
+				Hydra.Log.LogInfo("Adding mod stamp");
+				// ModManager.Instance.ShowModStamp();
+
+				PublishEvent(OnApplicationStart);
+			}
+		}
 
 		[HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.CoStartGame))]
 		class GameStart
@@ -173,11 +197,13 @@ namespace HydraMenu.modules
 					PlatformSpecificData platformData = clientData.PlatformData;
 					Hydra.Log.LogMessage($"[PlayerLogger] {clientData.PlayerName} ({__instance.NetId}) joined on {GameAssets.GetPlatformName(platformData.Platform)}. Friendcode {clientData.FriendCode}, PUID {clientData.ProductUserId}");
 				}
+				else if(__instance.Data != null)
+				{
+					Hydra.Log.LogMessage($"[PlayerLogger] {__instance.Data.PlayerName} ({__instance.NetId}) joined.");
+				}
 				else
 				{
-					// We should use NetworkedPlayerInfo::PlayerName instead of PlayerControl::name whenever possible to get the player's name
-					// however if the PlayerControl object has just spawned, then it is unlikely that a NetworkedPlayerInfo object has spawned yet
-					Hydra.Log.LogMessage($"[PlayerLogger] {__instance.name} ({__instance.NetId}) joined.");
+					Hydra.Log.LogMessage($"[PlayerLogger] A player ({__instance.NetId}) joined.");
 				}
 
 				PublishEvent(OnPlayerJoin, __instance, clientData);

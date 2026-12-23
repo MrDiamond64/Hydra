@@ -13,6 +13,7 @@ namespace HydraMenu.ui.sections
 
 			Controls.FeatureToggle(ModuleManager.autoRejoinGame, "Automatically rejoin lobby after game end");
 			Controls.FeatureToggle(ModuleManager.chatLogger, "Log chat messages to console");
+			Controls.FeatureToggle(ModuleManager.unlockFPS, "Unlock FPS");
 
 			if(GUILayout.Button("Clear Notifications"))
 			{
