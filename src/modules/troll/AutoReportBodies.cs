@@ -16,13 +16,12 @@ namespace HydraMenu.modules.troll
 			if(AmongUsClient.Instance.AmHost)
 			{
 				Utilities.OpenMeeting(target ?? PlayerControl.LocalPlayer, victim.Data);
-				return;
 			}
-
-			if(PlayerControl.LocalPlayer.Data.IsDead) return;
-
-			Hydra.notifications.Send("Auto Report Bodies", $"{victim.Data.PlayerName} was killed by {murderer.Data.PlayerName} ({Utilities.GetPlayerColor(murderer.Data)}), their body has been automatically reported.");
-			PlayerControl.LocalPlayer.CmdReportDeadBody(victim.Data);
+			else if(!target.Data.IsDead)
+			{
+				Hydra.notifications.Send("Auto Report Bodies", $"{victim.Data.PlayerName} was killed by {murderer.Data.PlayerName} ({Utilities.GetPlayerColor(murderer.Data)}), their body has been automatically reported.");
+				target.CmdReportDeadBody(victim.Data);
+			}
 		}
 
 		public PlayerControl GetTarget()
