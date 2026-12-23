@@ -250,23 +250,10 @@ namespace HydraMenu.ui.sections
 				return;
 			}
 
-			// On +25 modded protocol lobbies, we are able to send SetColor RPCs as non-host
-			// however we are still affected by message packing limits
-			int packingLimit = AmongUsClient.Instance.GetMaxMessagePackingLimit();
-			BatchedMessage batch = new BatchedMessage();
-
 			foreach(PlayerControl player in PlayerControl.AllPlayerControls)
 			{
-				if(batch.msgCount >= packingLimit)
-				{
-					batch.FinishBatch();
-					batch = new BatchedMessage();
-				}
-
-				batch.QueueMurderPlayer(PlayerControl.LocalPlayer, player, MurderResultFlags.Succeeded);
+				Hydra.messageQueue.Send(new MurderPlayer(PlayerControl.LocalPlayer, player, MurderResultFlags.Succeeded));
 			}
-
-			batch.FinishBatch();
 		}
 
 		private static void SpawnLobby()
@@ -405,36 +392,24 @@ namespace HydraMenu.ui.sections
 				return;
 			}
 
-			int packingLimit = AmongUsClient.Instance.GetMaxMessagePackingLimit();
-
-			BatchedMessage batch = new BatchedMessage();
-
 			foreach(PlayerControl victim in PlayerControl.AllPlayerControls)
 			{
 				if((victim == target && victim.shapeshiftTargetPlayerId == -1) || victim.shapeshiftTargetPlayerId == target.PlayerId) continue;
 
 				bool useBypass = hasAnticheat && victim.Data.RoleType != RoleTypes.Shapeshifter;
-				if(batch.msgCount + (useBypass ? 3 : 1) > packingLimit)
-				{
-					batch.FinishBatch();
-					batch = new BatchedMessage();
-				}
-
 				if(useBypass)
 				{
 					RoleTypes currentRole = victim.Data.RoleType;
 
-					batch.QueueSetRole(victim, RoleTypes.Shapeshifter, true);
-					batch.QueueShapeshift(victim, target, shouldAnimate);
-					batch.QueueSetRole(victim, currentRole, true);
+					Hydra.messageQueue.Send(new SetRole(victim, RoleTypes.Shapeshifter, true));
+					Hydra.messageQueue.Send(new Shapeshift(victim, target, shouldAnimate));
+					Hydra.messageQueue.Send(new SetRole(victim, currentRole, true));
 				}
 				else
 				{
-					batch.QueueShapeshift(victim, target, shouldAnimate);
+					Hydra.messageQueue.Send(new Shapeshift(victim, target, shouldAnimate));
 				}
 			}
-
-			batch.FinishBatch();
 		}
 
 		private static void RevertAllShapeshift(bool shouldAnimate = true)
@@ -458,36 +433,24 @@ namespace HydraMenu.ui.sections
 				return;
 			}
 
-			int packingLimit = AmongUsClient.Instance.GetMaxMessagePackingLimit();
-
-			BatchedMessage batch = new BatchedMessage();
-
 			foreach(PlayerControl victim in PlayerControl.AllPlayerControls)
 			{
 				if(victim.shapeshiftTargetPlayerId == -1) continue;
 
 				bool useBypass = hasAnticheat && victim.Data.RoleType != RoleTypes.Shapeshifter;
-				if(batch.msgCount + (useBypass ? 3 : 1) > packingLimit)
-				{
-					batch.FinishBatch();
-					batch = new BatchedMessage();
-				}
-
 				if(useBypass)
 				{
 					RoleTypes currentRole = victim.Data.RoleType;
 
-					batch.QueueSetRole(victim, RoleTypes.Shapeshifter, true);
-					batch.QueueShapeshift(victim, victim, shouldAnimate);
-					batch.QueueSetRole(victim, currentRole, true);
+					Hydra.messageQueue.Send(new SetRole(victim, RoleTypes.Shapeshifter, true));
+					Hydra.messageQueue.Send(new Shapeshift(victim, victim, shouldAnimate));
+					Hydra.messageQueue.Send(new SetRole(victim, currentRole, true));
 				}
 				else
 				{
-					batch.QueueShapeshift(victim, victim, shouldAnimate);
+					Hydra.messageQueue.Send(new Shapeshift(victim, victim, shouldAnimate));
 				}
 			}
-
-			batch.FinishBatch();
 		}
 	}
 }

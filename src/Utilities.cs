@@ -2,6 +2,7 @@
 using Hazel;
 using HydraMenu.modules;
 using HydraMenu.network;
+using HydraMenu.network.rpc;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using InnerNet;
 using System.Collections.Generic;
@@ -221,13 +222,13 @@ namespace HydraMenu
 				// The client that we're attempting to frame shouldn't notice anything as during role selection the SetRole RPC is sent with the canOverrideRole option set to false
 				// meaning any future SetRole RPCs will be ignored unless the new role is a ghost role
 				// Just in case this ever gets changed in the future, we could broadcast the SetRole RPC to a junk client ID instead of everyone to avoid the client knowing they became a Shapeshifter
-				batch.QueueSetRole(victim, RoleTypes.Shapeshifter, true);
-				batch.QueueShapeshift(victim, target, shouldAnimate);
-				batch.QueueSetRole(victim, currentRole, true);
+				Hydra.messageQueue.Send(new SetRole(victim, RoleTypes.Shapeshifter, true));
+				Hydra.messageQueue.Send(new Shapeshift(victim, target, shouldAnimate));
+				Hydra.messageQueue.Send(new SetRole(victim, currentRole, true));
 			}
 			else
 			{
-				batch.QueueShapeshift(victim, target, shouldAnimate);
+				Hydra.messageQueue.Send(new Shapeshift(victim, target, shouldAnimate));
 			}
 
 			batch.FinishBatch();
