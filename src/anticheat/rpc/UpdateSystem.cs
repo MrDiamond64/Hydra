@@ -36,13 +36,13 @@ namespace HydraMenu.anticheat.rpc
 			ShipStatus.Instance.Systems.TryGetValue(system, out ISystemType systemInterface);
 			if(systemInterface == null)
 			{
-				Anticheat.Flag(player, $"{player.Data.PlayerName} tried to update system {system} when the current map has no such system.");
+				Anticheat.Flag(player, $"{player.Data.PlayerName} tried to update system {system} when the current map has no such system.", false);
 				return false;
 			}
 
 			if(player.Data.IsDead && !SystemsThatCanBeUpdatedWhenDead.Contains(system))
 			{
-				Anticheat.Flag(player, $"{player.Data.PlayerName} tried to update system {system} while dead.");
+				Anticheat.Flag(player, $"{player.Data.PlayerName} tried to update system {system} while dead.", false);
 				return false;
 			}
 
@@ -61,7 +61,7 @@ namespace HydraMenu.anticheat.rpc
 
 			if(operation.HasFlag(HudOverrideSystemOperation.Sabotage))
 			{
-				Anticheat.Flag(player, $"{player.Data.PlayerName} attempted to force call the Reactor sabotage");
+				Anticheat.Flag(player, $"{player.Data.PlayerName} attempted to force call the Reactor sabotage", false);
 				return false;
 			}
 
@@ -74,13 +74,13 @@ namespace HydraMenu.anticheat.rpc
 
 			if(operation.HasFlag(LifeSuppSystemOperation.Fix))
 			{
-				Anticheat.Flag(player, $"{player.Data.PlayerName} attempted to force repair the LifeSupp sabotage");
+				Anticheat.Flag(player, $"{player.Data.PlayerName} attempted to force repair the LifeSupp sabotage", false);
 				return false;
 			}
 
 			if(operation.HasFlag(LifeSuppSystemOperation.Sabotage))
 			{
-				Anticheat.Flag(player, $"{player.Data.PlayerName} attempted to force call the LifeSupp sabotage");
+				Anticheat.Flag(player, $"{player.Data.PlayerName} attempted to force call the LifeSupp sabotage", false);
 				return false;
 			}
 
@@ -92,7 +92,7 @@ namespace HydraMenu.anticheat.rpc
 		{
 			MushroomMixupSabotageSystem.Operation operation = (MushroomMixupSabotageSystem.Operation)reader.ReadByte();
 
-			Anticheat.Flag(player, $"{player.Data.PlayerName} attempted to update Mushroom Mixup system with operation {operation}.");
+			Anticheat.Flag(player, $"{player.Data.PlayerName} attempted to update Mushroom Mixup system with operation {operation}.", false);
 			return false;
 		}
 
@@ -102,13 +102,13 @@ namespace HydraMenu.anticheat.rpc
 
 			if(operation.HasFlag(ReactorSystemOperation.Fix))
 			{
-				Anticheat.Flag(player, $"{player.Data.PlayerName} attempted to forcefully fix the Reactor sabotage");
+				Anticheat.Flag(player, $"{player.Data.PlayerName} attempted to forcefully fix the Reactor sabotage", false);
 				return false;
 			}
 
 			if(operation.HasFlag(ReactorSystemOperation.Sabotage))
 			{
-				Anticheat.Flag(player, $"{player.Data.PlayerName} attempted to force call the Reactor sabotage");
+				Anticheat.Flag(player, $"{player.Data.PlayerName} attempted to force call the Reactor sabotage", false);
 				return false;
 			}
 
@@ -122,25 +122,25 @@ namespace HydraMenu.anticheat.rpc
 			Dictionary<string, SystemTypes> validSabotages = Sabotage.GetSabotages();
 			if(!validSabotages.ContainsValue(system))
 			{
-				Anticheat.Flag(player, $"{player.Data.PlayerName} attempted to sabotage an invalid system: {system}.");
+				Anticheat.Flag(player, $"{player.Data.PlayerName} attempted to sabotage an invalid system: {system}.", false);
 				return false;
 			}
 
 			if(!RoleManager.IsImpostorRole(player.Data.RoleType))
 			{
-				Anticheat.Flag(player, $"{player.Data.PlayerName} attempted to sabotage {system} when they are not an imposter.");
+				Anticheat.Flag(player, $"{player.Data.PlayerName} attempted to sabotage {system} when they are not an imposter.", false);
 				return false;
 			}
 
 			if(GameManager.Instance.IsHideAndSeek())
 			{
-				Anticheat.Flag(player, $"{player.Data.PlayerName} attempted to sabotage {system} while in Hide and Seek.");
+				Anticheat.Flag(player, $"{player.Data.PlayerName} attempted to sabotage {system} while in Hide and Seek.", false);
 				return false;
 			}
 
 			if(player.inVent)
 			{
-				Anticheat.Flag(player, $"{player.Data.PlayerName} attempted to sabotage {system} while in a vent.");
+				Anticheat.Flag(player, $"{player.Data.PlayerName} attempted to sabotage {system} while in a vent.", false);
 				return false;
 			}
 
@@ -153,13 +153,13 @@ namespace HydraMenu.anticheat.rpc
 
 			if(switches.HasBit(128))
 			{
-				Anticheat.Flag(player, $"{player.Data.PlayerName} attempted to bulk-update switches: {switches}.");
+				Anticheat.Flag(player, $"{player.Data.PlayerName} attempted to bulk-update switches: {switches}.", false);
 				return false;
 			}
 
 			if(switches > 5)
 			{
-				Anticheat.Flag(player, $"{player.Data.PlayerName} attempted to toggle an invalid switch: {switches}.");
+				Anticheat.Flag(player, $"{player.Data.PlayerName} attempted to toggle an invalid switch: {switches}.", false);
 				return false;
 			}
 
@@ -175,7 +175,7 @@ namespace HydraMenu.anticheat.rpc
 
 			// False positives may be possible if a player is toggling light switches before their client receives the StartMeeting RPC so we silent flag
 			// Maybe we can check to see what state the meeting is in, and if it is after the meeting was animated then flag the player?
-			if(MeetingHud.Instance)
+			if(MeetingHud.Instance != null)
 			{
 				Hydra.Log.LogInfo($"Blocked switch update from {player.Data.PlayerName} as there is a currently active meeting");
 				return false;
