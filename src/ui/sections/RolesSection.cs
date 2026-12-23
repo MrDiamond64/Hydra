@@ -23,6 +23,8 @@ namespace HydraMenu.ui.sections
 			Controls.FeatureToggle(ModuleManager.noShapeshiftAnimation, "No Shapeshift Animation");
 			Controls.FeatureToggle(ModuleManager.fakeShapeshiftBubble, "Fake Shapeshift Bubble");
 
+			Controls.FeatureToggle(ModuleManager.infiniteInteractionRange, "Infinite Interaction Range");
+
 			GUILayout.Space(5);
 			GUILayout.Label($"No Kill Checks:");
 			Controls.FeatureToggle(ModuleManager.noKillChecks, "Enabled");

@@ -48,6 +48,7 @@ namespace HydraMenu.modules
 
 		// Roles
 		public static FakeShapeshiftBubble fakeShapeshiftBubble = new FakeShapeshiftBubble();
+		public static InfiniteInteractionRange infiniteInteractionRange = new InfiniteInteractionRange();
 		public static MoveInVents moveInVents = new MoveInVents();
 		public static NoKillChecks noKillChecks = new NoKillChecks();
 		public static NoPhantomAnimation noPhantomAnimation = new NoPhantomAnimation();
@@ -127,6 +128,7 @@ namespace HydraMenu.modules
 				forceDtls,
 
 				fakeShapeshiftBubble,
+				infiniteInteractionRange,
 				moveInVents,
 				noKillChecks,
 				noPhantomAnimation,
