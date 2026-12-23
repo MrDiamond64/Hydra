@@ -3,6 +3,7 @@ using BepInEx.Logging;
 using BepInEx.Unity.IL2CPP;
 using HarmonyLib;
 using HydraMenu.modules;
+using HydraMenu.network;
 using HydraMenu.routines;
 using HydraMenu.ui;
 using UnityEngine;
@@ -21,6 +22,7 @@ internal class Hydra : BasePlugin
 	public static NotificationManager notifications;
 	public static ModuleManager modules;
 	public static RoutineManager routines;
+	public static MessageQueue messageQueue;
 
 	public override void Load()
 	{
@@ -30,6 +32,7 @@ internal class Hydra : BasePlugin
 		notifications = AddComponent<NotificationManager>();
 		modules = AddComponent<ModuleManager>();
 		routines = AddComponent<RoutineManager>();
+		messageQueue = AddComponent<MessageQueue>();
 
 		try
 		{
@@ -54,6 +57,7 @@ internal class Hydra : BasePlugin
 		Object.Destroy(notifications);
 		Object.Destroy(modules);
 		Object.Destroy(routines);
+		Object.Destroy(messageQueue);
 
 		ModManager.Instance.ModStamp.enabled = false;
 		ModManager.Instance.gameObject.SetActive(false);

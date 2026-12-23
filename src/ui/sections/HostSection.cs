@@ -3,6 +3,7 @@ using BepInEx.Unity.IL2CPP.Utils.Collections;
 using Hazel;
 using HydraMenu.modules;
 using HydraMenu.network;
+using HydraMenu.network.rpc;
 using InnerNet;
 using System;
 using System.Collections;
@@ -167,14 +168,10 @@ namespace HydraMenu.ui.sections
 
 			if(GUILayout.Button("Change Colors"))
 			{
-				BatchedMessage batch = new BatchedMessage();
-
 				foreach(PlayerControl player in PlayerControl.AllPlayerControls)
 				{
-					batch.QueueSetColor(player, (byte)selectedColor);
+					Hydra.messageQueue.Send(new SetColor(player, (byte)selectedColor));
 				}
-
-				batch.FinishBatch();
 			}
 
 			Controls.GlobalPlayerSpecificToggle("Disco Party", Hydra.routines.discoHost);

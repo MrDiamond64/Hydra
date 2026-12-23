@@ -1,5 +1,6 @@
 ﻿using HydraMenu.features;
 using HydraMenu.network;
+using HydraMenu.network.rpc;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -25,11 +26,6 @@ namespace HydraMenu.routines
 
 			List<int> colors = Enumerable.Range(0, 18).ToList();
 
-			// On +25 modded protocol lobbies, we are able to send SetColor RPCs as non-host
-			// however we are still affected by message packing limits
-			int packingLimit = AmongUsClient.Instance.GetMaxMessagePackingLimit();
-			BatchedMessage batch = new BatchedMessage();
-
 			foreach(PlayerControl player in PlayerControl.AllPlayerControls)
 			{
 				if(!IsGlobal() && !targets.Contains(player.GetHashCode())) continue;
@@ -47,16 +43,8 @@ namespace HydraMenu.routines
 					color = rnd.Next(0, 18);
 				}
 
-				if(batch.msgCount >= packingLimit)
-				{
-					batch.FinishBatch();
-					batch = new BatchedMessage();
-				}
-
-				batch.QueueSetColor(player, (byte)color);
+				Hydra.messageQueue.Send(new SetColor(player, (byte)color));
 			}
-
-			batch.FinishBatch();
 		}
 
 		public bool IsGlobal()

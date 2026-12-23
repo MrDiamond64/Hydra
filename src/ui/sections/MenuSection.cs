@@ -15,6 +15,8 @@ namespace HydraMenu.ui.sections
 			// GUILayout.Label($"Texture 2D memory usage: {Texture2D.currentTextureMemory}");
 			Hydra.notifications.DisableNotifications = GUILayout.Toggle(Hydra.notifications.DisableNotifications, "Disable Notifications");
 
+			Hydra.messageQueue.UseAggressiveBatching = GUILayout.Toggle(Hydra.messageQueue.UseAggressiveBatching, "Use Aggressive batching");
+
 			GUILayout.Label($"Primary Color: {Styles.primaryColor}");
 			Styles.primaryColor = (Styles.UIColors)GUILayout.HorizontalSlider((float)Styles.primaryColor, 0, Styles.ColorValues.Count - 1);
 
