@@ -25,15 +25,21 @@ namespace HydraMenu.anticheat.rpc
 			{ Il2CppType.From(typeof(MushroomMixupSabotageSystem)), ValidateMushroomMixupSystem },
 			{ Il2CppType.From(typeof(ReactorSystemType)), ValidateReactorSystem},
 			{ Il2CppType.From(typeof(SabotageSystemType)), ValidateSabotageSystem },
-			{ Il2CppType.From(typeof(SwitchSystem)), ValidateSwitchSystem }
+			{ Il2CppType.From(typeof(SwitchSystem)), ValidateSwitchSystem },
+			{ Il2CppType.From(typeof(VentilationSystem)), ValidateVentilationSystem }
 		};
 
 		public override bool Validate(PlayerControl player, MessageReader reader)
 		{
 			SystemTypes system = (SystemTypes)reader.ReadByte();
 			player = reader.ReadNetObject<PlayerControl>();
-
-			ShipStatus.Instance.Systems.TryGetValue(system, out ISystemType systemInterface);
+            //host never receives update system rpc if the host is the "source"
+            if (AmongUsClient.Instance.AmHost && player.AmOwner)
+            {
+                Hydra.Log.LogInfo($"Blocked UpdateSystem since we're host and we are the \"source\"");
+                return false;
+            }
+            ShipStatus.Instance.Systems.TryGetValue(system, out ISystemType systemInterface);
 			if(systemInterface == null)
 			{
 				Anticheat.Flag(player, $"{player.Data.PlayerName} tried to update system {system} when the current map has no such system.", false);
@@ -183,7 +189,43 @@ namespace HydraMenu.anticheat.rpc
 
 			return true;
 		}
-
+		public static bool ValidateVentilationSystem(PlayerControl player, MessageReader reader)
+		{
+			reader.ReadUInt16();
+			var op = (VentilationSystem.Operation)reader.ReadByte();
+			var ventId = reader.ReadByte();
+			if (ShipStatus.Instance.AllVents.FirstOrDefault(vent => vent.Id == ventId) == null)
+			{
+				Anticheat.Flag(player, $"{player.Data.PlayerName} attempted to do an operation with invalid vent id", false);
+				return false;
+			}
+			if (op == VentilationSystem.Operation.StartCleaning)
+			{
+				var taskExists = false;
+				foreach (var task in player.myTasks)
+				{
+  				  if (task.TaskType == TaskTypes.VentCleaning && op != VentilationSystem.Operation.StopCleaning && !task.IsComplete)
+				    {
+ 				       taskExists = true;
+				    }
+				}
+				if (!taskExists)
+				{
+					Anticheat.Flag(player, $"{player.Data.PlayerName} attempted to do operation {op} without a vent clean task", false);
+					return false;
+				}
+			}
+			if (op == VentilationSystem.Operation.Enter || op == VentilationSystem.Operation.Exit || op == VentilationSystem.Operation.Move)
+			{
+				// let that slide if dead, we don't want false positives
+				if (!(player.Data.Role.IsImpostor || player.Data.Role.Role == AmongUs.GameOptions.RoleTypes.Engineer || player.Data.RoleWhenAlive.Value == AmongUs.GameOptions.RoleTypes.Engineer || player.Data.IsDead))
+				{
+					Anticheat.Flag(player, $"{player.Data.PlayerName} attempted to do vent operations that requires vent ability", false);
+					return false;
+				}
+			}		
+			return true;
+		}
 		public override RpcCalls GetId()
 		{
 			return RpcCalls.UpdateSystem;
