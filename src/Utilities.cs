@@ -471,6 +471,8 @@ namespace HydraMenu
 
 			ModuleManager.npiShim.Enabled = true;
 
+			uint storedLevel = level > 0 ? level - 1 : 0;
+
 			// Use the NPI Hijack exploit to set the player's level in their NetworkedPlayerInfo to our set level
 			// Player level and cosmetic data are all stored in the NetworkPlayerInfo object, however we can only modify the player's level
 			// For SetLevel, all it does is modify the PlayerLevel field in the NPI, which means anything that accesses the property will access the modified level
@@ -489,7 +491,7 @@ namespace HydraMenu
 
 			BatchedMessage batch = new BatchedMessage();
 			batch.QueueSpawn(hijackPlayer, AmongUsClient.Instance.ClientId, SpawnFlags.None);
-			batch.QueueSetLevel(hijackPlayer, level);
+			batch.QueueSetLevel(hijackPlayer, storedLevel);
 			batch.QueueDespawn(hijackPlayer.MyPhysics);
 
 			batch.FinishBatch();
